@@ -247,6 +247,9 @@ final class AutoClickService {
     }
 
     private boolean targetFilterAllows(LivingEntity entity) {
+        if (entity.getType() == org.bukkit.entity.EntityType.ARMOR_STAND && !plugin.allowArmorStandHitting()) {
+            return false;
+        }
         if (plugin.allowedTargetTypes().contains(entity.getType())) {
             return true;
         }

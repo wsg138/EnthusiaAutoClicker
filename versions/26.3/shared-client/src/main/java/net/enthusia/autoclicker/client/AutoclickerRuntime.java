@@ -23,6 +23,9 @@ public final class AutoclickerRuntime {
     private final KeyMapping toggleKey;
     private final KeyMapping settingsKey;
     private boolean leftApplied;
+    private boolean leftQueued;
+    private boolean rightQueued;
+    private boolean armorStandBlocked;
     private boolean rightApplied;
     private long nextFoodAttemptMillis;
     private long continuousUseStartedMillis;
@@ -67,7 +70,8 @@ public final class AutoclickerRuntime {
             return;
         }
 
-        boolean safe = inWorld && client.gui.screen() == null;
+        boolean safe = inWorld && client.gui.screen() == null
+            && (!config.pauseOnFocusLoss() || client.getWindow().isFocused());
         updateContinuousUseTimer(safe, nowMillis);
         if (safe && engine.isEnabled()) {
             AutoclickerExtrasRuntime.TickResult extrasResult = extras.tick(client, nowMillis);
@@ -95,15 +99,23 @@ public final class AutoclickerRuntime {
             startOrContinueEating(client);
         } else if (decision.clickRight()) {
             KeyMapping.click(boundKey(client.options.keyUse));
+            rightQueued = true;
         }
-        if (decision.clickLeft()) {
+        boolean blocked = safe && engine.isEnabled() && !ClientFeaturePolicy.armorStandAllowed()
+            && isTargetingArmorStand(client);
+        if (blocked && !armorStandBlocked) {
+            showStatus(client, "Paused left click: server disables armor stand attacks");
+        }
+        armorStandBlocked = blocked;
+        if (decision.clickLeft() && !blocked && !client.options.keyAttack.isUnbound()) {
             KeyMapping.click(boundKey(client.options.keyAttack));
+            leftQueued = true;
         }
         if (decision.holdRight()) {
             client.options.keyUse.setDown(true);
             rightApplied = true;
         }
-        if (decision.holdLeft()) {
+        if (decision.holdLeft() && !blocked) {
             client.options.keyAttack.setDown(true);
             leftApplied = true;
         }
@@ -115,6 +127,27 @@ public final class AutoclickerRuntime {
     }
 
     public void preTick(Minecraft client) {
+        if ((!ClientFeaturePolicy.armorStandAllowed() && isTargetingArmorStand(client))
+            || (config.pauseOnFocusLoss() && !client.getWindow().isFocused())) {
+            if (leftApplied) {
+                restorePhysicalState(client, client.options.keyAttack);
+                leftApplied = false;
+            }
+            if (leftQueued) {
+                client.options.keyAttack.consumeClick();
+            }
+        }
+        if (config.pauseOnFocusLoss() && !client.getWindow().isFocused()) {
+            if (rightApplied) {
+                restorePhysicalState(client, client.options.keyUse);
+                rightApplied = false;
+            }
+            if (rightQueued) {
+                client.options.keyUse.consumeClick();
+            }
+        }
+        leftQueued = false;
+        rightQueued = false;
         if (!engine.isEnabled() || !isTargetingPlayer(client)) {
             return;
         }
@@ -227,6 +260,11 @@ public final class AutoclickerRuntime {
         } else if (continuousUseStartedMillis == 0L) {
             continuousUseStartedMillis = nowMillis;
         }
+    }
+
+    private static boolean isTargetingArmorStand(Minecraft client) {
+        return client.hitResult instanceof EntityHitResult entityHit
+            && entityHit.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand;
     }
 
     private static boolean isTargetingPlayer(Minecraft client) {

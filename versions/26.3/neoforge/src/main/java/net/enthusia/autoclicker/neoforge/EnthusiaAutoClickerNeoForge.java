@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
+import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -62,6 +63,9 @@ public final class EnthusiaAutoClickerNeoForge {
 
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar(MOD_ID).optional().playToClient(
+            ClientFeaturePolicy.PolicyPayload.TYPE, ClientFeaturePolicy.PolicyPayload.CODEC,
+            (payload, context) -> ClientFeaturePolicy.apply(payload));
         event.registrar(MOD_ID)
             .optional()
             .playToServer(HandshakePayload.TYPE, HandshakePayload.CODEC, (payload, context) -> {});
@@ -92,6 +96,7 @@ public final class EnthusiaAutoClickerNeoForge {
 
     @SubscribeEvent
     public static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        ClientFeaturePolicy.reset();
         BootstrapState state = BOOTSTRAP_STATE.get();
         event.getConnection().send(new ServerboundCustomPayloadPacket(new HandshakePayload(
             1,
@@ -100,6 +105,9 @@ public final class EnthusiaAutoClickerNeoForge {
             SharedConstants.getCurrentVersion().name()
         )));
     }
+
+    @SubscribeEvent
+    public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) { ClientFeaturePolicy.reset(); }
 
     private record BootstrapState(AutoclickerRuntime runtime, String modVersion) {}
 

@@ -20,11 +20,11 @@ import org.jspecify.annotations.Nullable;
 
 public final class AutoclickerSettingsScreen extends Screen {
     private static final int PAGE_MARGIN = 16;
-    private static final int ROW_HEIGHT = 27;
+    private static final int ROW_HEIGHT = 23;
     private static final int SECTION_HEIGHT = 15;
     private static final int CONTROL_WIDTH = 150;
     private static final int RESET_WIDTH = 48;
-    private static final int TAB_WIDTH = 120;
+    private static final int TAB_WIDTH = 75;
     private static final int LEFT_COLOR = 0xFFFF8C32;
     private static final int RIGHT_COLOR = 0xFF4CC9F0;
     private static final int GENERAL_COLOR = 0xFFC77DFF;
@@ -41,6 +41,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     private boolean draftRightEnabled;
     private boolean draftFoodEnabled;
     private boolean draftStatusMessages;
+    private boolean draftPauseOnFocusLoss;
     private boolean draftDurabilityGuard;
     private boolean draftArmorStandEating;
     private boolean draftAutoRestock;
@@ -63,6 +64,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     private Button rightEnabledButton;
     private Button foodEnabledButton;
     private Button statusMessagesButton;
+    private Button pauseFocusButton;
     private Button durabilityGuardButton;
     private Button armorStandEatingButton;
     private Button autoRestockButton;
@@ -79,6 +81,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         draftRightEnabled = config.rightEnabled();
         draftFoodEnabled = config.foodEnabled();
         draftStatusMessages = config.statusMessages();
+        draftPauseOnFocusLoss = config.pauseOnFocusLoss();
         draftDurabilityGuard = config.durabilityGuard();
         draftArmorStandEating = config.armorStandEating();
         draftAutoRestock = config.autoRestock();
@@ -100,7 +103,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         clearWidgetReferences();
         addTabs();
 
-        int y = page == Page.CLICKER ? initClickerPage() : initExtrasPage();
+        int y = switch (page) { case CLICKER -> initClickerPage(); case RIGHT -> initRightPage(); case EXTRAS -> initExtrasPage(); case GENERAL -> initGeneralPage(); };
         int footerY = Math.min(height - 26, y + 7);
         addRenderableWidget(Button.builder(
             Component.translatable("gui.cancel"),
@@ -115,8 +118,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     }
 
     private int initClickerPage() {
-        int settingsHeight = ROW_HEIGHT * 10 + SECTION_HEIGHT * 3;
-        int y = Math.max(62, (height - settingsHeight) / 2 + 7);
+        int y = 62;
 
         y = addSection(y, "screen.enthusia_autoclicker.section.left", LEFT_COLOR);
         leftEnabledButton = addToggleRow(
@@ -170,6 +172,11 @@ public final class AutoclickerSettingsScreen extends Screen {
         );
         y += ROW_HEIGHT;
 
+        return y;
+    }
+
+    private int initRightPage() {
+        int y = 62;
         y = addSection(y, "screen.enthusia_autoclicker.section.right", RIGHT_COLOR);
         rightEnabledButton = addToggleRow(
             y,
@@ -202,6 +209,11 @@ public final class AutoclickerSettingsScreen extends Screen {
         );
         y += ROW_HEIGHT;
 
+        return y;
+    }
+
+    private int initGeneralPage() {
+        int y = 65;
         y = addSection(y, "screen.enthusia_autoclicker.section.general", GENERAL_COLOR);
         addNumberRow(
             y,
@@ -222,12 +234,16 @@ public final class AutoclickerSettingsScreen extends Screen {
             value -> draftStatusMessages = value,
             AutoclickerConfig.DEFAULT_STATUS_MESSAGES
         );
+        y += ROW_HEIGHT;
+        pauseFocusButton = addToggleRow(y, "screen.enthusia_autoclicker.pause_focus", "screen.enthusia_autoclicker.pause_focus.tooltip",
+            GENERAL_COLOR, () -> draftPauseOnFocusLoss, value -> draftPauseOnFocusLoss = value,
+            AutoclickerConfig.DEFAULT_PAUSE_ON_FOCUS_LOSS);
         return y + ROW_HEIGHT;
     }
 
     private int initExtrasPage() {
         int settingsHeight = ROW_HEIGHT * 6 + SECTION_HEIGHT * 2;
-        int y = Math.max(76, (height - settingsHeight) / 2);
+        int y = Math.max(62, (height - settingsHeight - 40) / 2);
 
         y = addSection(y, "screen.enthusia_autoclicker.section.safety", SAFETY_COLOR);
         durabilityGuardButton = addToggleRow(
@@ -311,7 +327,8 @@ public final class AutoclickerSettingsScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
-        int selectedTabX = page == Page.CLICKER ? width / 2 - TAB_WIDTH - 2 : width / 2 + 2;
+        graphics.centeredText(font, Component.literal(ClientFeaturePolicy.status()), width / 2, 20, 0xFFAAAAAA);
+        int selectedTabX = tabX(page);
         graphics.fill(selectedTabX, 53, selectedTabX + TAB_WIDTH, 55, 0xFFFFA13D);
 
         for (SectionHeading heading : headings) {
@@ -346,13 +363,13 @@ public final class AutoclickerSettingsScreen extends Screen {
         }
     }
 
+    private int tabX(Page tab) { return width / 2 - (TAB_WIDTH * Page.values().length + 4 * (Page.values().length - 1)) / 2 + tab.ordinal() * (TAB_WIDTH + 4); }
+
     private void addTabs() {
-        addRenderableWidget(Button.builder(tabLabel(Page.CLICKER), button -> switchPage(Page.CLICKER))
-            .bounds(width / 2 - TAB_WIDTH - 2, 31, TAB_WIDTH, 22)
-            .build());
-        addRenderableWidget(Button.builder(tabLabel(Page.EXTRAS), button -> switchPage(Page.EXTRAS))
-            .bounds(width / 2 + 2, 31, TAB_WIDTH, 22)
-            .build());
+        for (Page tab : Page.values()) {
+            addRenderableWidget(Button.builder(tabLabel(tab), button -> switchPage(tab))
+                .bounds(tabX(tab), 31, TAB_WIDTH, 22).build());
+        }
     }
 
     private void switchPage(Page nextPage) {
@@ -364,9 +381,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     }
 
     private Component tabLabel(Page tab) {
-        String key = tab == Page.CLICKER
-            ? "screen.enthusia_autoclicker.tab.clicker"
-            : "screen.enthusia_autoclicker.tab.extras";
+        String key = switch (tab) { case CLICKER -> "screen.enthusia_autoclicker.section.left"; case RIGHT -> "screen.enthusia_autoclicker.section.right"; case EXTRAS -> "screen.enthusia_autoclicker.tab.extras"; case GENERAL -> "screen.enthusia_autoclicker.section.general"; };
         return Component.translatable(key).withStyle(
             tab == page ? ChatFormatting.GOLD : ChatFormatting.GRAY,
             tab == page ? ChatFormatting.BOLD : ChatFormatting.RESET
@@ -549,6 +564,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         rightEnabledButton = null;
         foodEnabledButton = null;
         statusMessagesButton = null;
+        pauseFocusButton = null;
         durabilityGuardButton = null;
         armorStandEatingButton = null;
         autoRestockButton = null;
@@ -562,6 +578,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         setToggleMessage(rightEnabledButton, draftRightEnabled);
         setToggleMessage(foodEnabledButton, draftFoodEnabled);
         setToggleMessage(statusMessagesButton, draftStatusMessages);
+        setToggleMessage(pauseFocusButton, draftPauseOnFocusLoss);
         setToggleMessage(durabilityGuardButton, draftDurabilityGuard);
         setToggleMessage(armorStandEatingButton, draftArmorStandEating);
         setToggleMessage(autoRestockButton, draftAutoRestock);
@@ -599,6 +616,7 @@ public final class AutoclickerSettingsScreen extends Screen {
             config.setRightEnabled(draftRightEnabled);
             config.setFoodEnabled(draftFoodEnabled);
             config.setStatusMessages(draftStatusMessages);
+            config.setPauseOnFocusLoss(draftPauseOnFocusLoss);
             config.setDurabilityGuard(draftDurabilityGuard);
             config.setArmorStandEating(draftArmorStandEating);
             config.setAutoRestock(draftAutoRestock);
@@ -649,7 +667,9 @@ public final class AutoclickerSettingsScreen extends Screen {
 
     private enum Page {
         CLICKER,
-        EXTRAS
+        RIGHT,
+        EXTRAS,
+        GENERAL
     }
 
     private record ConfigRow(

@@ -8,7 +8,7 @@ def rootProperties = new Properties()
 file('../../gradle.properties').withInputStream { rootProperties.load(it) }
 allprojects {
     group = 'net.enthusia.autoclicker'
-    version = rootProperties.getProperty('mod_version')
+    version = providers.gradleProperty('mod_version').orElse(rootProperties.getProperty('mod_version')).get()
     ext.mod_version = version
 }
 tasks.named('build') {
