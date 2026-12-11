@@ -6,6 +6,7 @@ import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
 import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.minecraft.SharedConstants;
+import net.minecraft.network.Connection;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,11 +15,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.network.Channel;
 import net.minecraftforge.network.ChannelBuilder;
@@ -43,6 +44,9 @@ public final class EnthusiaAutoClickerForge {
         CATEGORY
     );
     private final AutoclickerRuntime runtime;
+    private boolean keysLoaded;
+    private Connection activeConnection;
+    private static Connection policyConnection;
     private final String modVersion;
     private static final Channel<CustomPacketPayload> HANDSHAKE_NETWORK = ChannelBuilder.named(HANDSHAKE_CHANNEL)
         .optional()
@@ -56,10 +60,17 @@ public final class EnthusiaAutoClickerForge {
         ChannelBuilder.named(ClientFeaturePolicy.PolicyPayload.CHANNEL).optional()
             .payloadChannel().play().clientbound()
             .add(ClientFeaturePolicy.PolicyPayload.TYPE, ClientFeaturePolicy.PolicyPayload.CODEC,
-                (payload, context) -> context.enqueueWork(() -> ClientFeaturePolicy.apply(payload)))
+                (payload, context) -> {
+                    context.setPacketHandled(true);
+                    context.enqueueWork(() -> {
+                        policyConnection = context.getConnection();
+                        ClientFeaturePolicy.apply(payload);
+                    });
+                })
             .build();
 
-    public EnthusiaAutoClickerForge(ModContainer container) {
+    public EnthusiaAutoClickerForge(FMLJavaModLoadingContext context) {
+        ModContainer container = context.getContainer();
         modVersion = container.getModInfo().getVersion().toString();
         Path configPath = FMLPaths.CONFIGDIR.get().resolve("enthusia-autoclicker.properties");
         AutoclickerConfig config = AutoclickerConfig.load(configPath);
@@ -73,8 +84,7 @@ public final class EnthusiaAutoClickerForge {
         RegisterKeyMappingsEvent.BUS.addListener(this::registerKeyMappings);
         TickEvent.ClientTickEvent.Pre.BUS.addListener(ignored -> onClientPreTick());
         TickEvent.ClientTickEvent.Post.BUS.addListener(ignored -> onClientTick());
-        ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(this::onClientLogin);
-        ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> ClientFeaturePolicy.reset());
+
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -87,17 +97,37 @@ public final class EnthusiaAutoClickerForge {
     }
 
     private void onClientTick() {
-        runtime.tick(Minecraft.getInstance());
+        Minecraft client = Minecraft.getInstance();
+        if (!keysLoaded) {
+            keysLoaded = true;
+            // Forge registers mod mappings after the initial options read.
+            client.options.load(true);
+            KeyMapping.resetMapping();
+        }
+        Connection connection = client.player == null || client.level == null || client.getConnection() == null
+            ? null : client.getConnection().getConnection();
+        if (connection != activeConnection) {
+            activeConnection = connection;
+            if (connection != policyConnection || connection == null) {
+                ClientFeaturePolicy.reset();
+                policyConnection = null;
+            }
+            if (connection != null) {
+                sendHandshake(connection);
+            } else {
+                runtime.stop(client);
+            }
+        }
+        runtime.tick(client);
     }
 
-    private void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
-        ClientFeaturePolicy.reset();
+    private void sendHandshake(Connection connection) {
         HANDSHAKE_NETWORK.send(new HandshakePayload(
             1,
             modVersion,
             "forge",
             SharedConstants.getCurrentVersion().name()
-        ), event.getConnection());
+        ), connection);
     }
 
     private record HandshakePayload(
