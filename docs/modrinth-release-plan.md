@@ -2,11 +2,11 @@
 
 ## Existing client project
 - Project: https://modrinth.com/mod/enthusia-autoclicker
-- Version 1.3.3: separate Fabric, Forge and NeoForge uploads for Minecraft 26.3, Java 25.
+- Version 1.3.4: separate Fabric, Forge and NeoForge uploads for Minecraft 26.3, Java 25.
 - Fabric API required; Mod Menu optional.
 - Do not delete, archive, overwrite or retag existing versions.
-- Changelog: SDL 26.3 compatibility, reorganized settings, opt-in focus pause, server-advertised armor stand restriction, retained config/key bindings.
-- Never claim universal server approval or anti-cheat protection.
+- Changelog: Minecraft 26.3 support, four organized settings tabs, Enthusia gradient title, clearer multiline tooltips, optional focus pause (off by default), and server-configurable armor stand restrictions. Existing settings and key bindings are retained.
+- Modrinth description warning: This mod is intended for permitted farming and accessibility. Some servers prohibit autoclickers; check the server rules before use. A server without the plugin is not necessarily granting permission. Never claim universal server approval or anti-cheat protection.
 
 ## Proposed plugin project
 - Title: Enthusia Server AutoClicker

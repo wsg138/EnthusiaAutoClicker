@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
 
 public final class AutoclickerSettingsScreen extends Screen {
@@ -326,8 +327,7 @@ public final class AutoclickerSettingsScreen extends Screen {
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
-        graphics.centeredText(font, Component.literal(ClientFeaturePolicy.status()), width / 2, 20, 0xFFAAAAAA);
+        graphics.centeredText(font, brandedTitle(), width / 2, 14, 0xFFFFFFFF);
         int selectedTabX = tabX(page);
         graphics.fill(selectedTabX, 53, selectedTabX + TAB_WIDTH, 55, 0xFFFFA13D);
 
@@ -343,12 +343,33 @@ public final class AutoclickerSettingsScreen extends Screen {
                 row.control().active ? 0xFFFFFFFF : 0xFF777777
             );
             if (row.contains(mouseX, mouseY, width)) {
-                graphics.setTooltipForNextFrame(row.tooltip(), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font.split(row.tooltip(), Math.max(100, Math.min(225, width - 32))), mouseX, mouseY);
             }
         }
         if (!validationMessage.getString().isEmpty()) {
             graphics.centeredText(font, validationMessage, width / 2, height - 10, 0xFFFF5555);
         }
+    }
+
+    /** Match Enthusia's existing website wordmark: ember -> orange -> gold. */
+    private static Component brandedTitle() {
+        String name = "Enthusia";
+        MutableComponent result = Component.empty();
+        for (int i = 0; i < name.length(); i++) {
+            double t = (double) i / (name.length() - 1);
+            int color = t <= 0.46
+                ? interpolateColor(0xFF4B12, 0xFF8A00, t / 0.46)
+                : interpolateColor(0xFF8A00, 0xFFD36A, (t - 0.46) / 0.54);
+            result.append(Component.literal(name.substring(i, i + 1)).withStyle(style -> style.withColor(color).withBold(true)));
+        }
+        return result.append(Component.translatable("screen.enthusia_autoclicker.title_suffix"));
+    }
+
+    private static int interpolateColor(int from, int to, double t) {
+        int r = (int) Math.round(((from >> 16) & 255) * (1 - t) + ((to >> 16) & 255) * t);
+        int g = (int) Math.round(((from >> 8) & 255) * (1 - t) + ((to >> 8) & 255) * t);
+        int b = (int) Math.round((from & 255) * (1 - t) + (to & 255) * t);
+        return (r << 16) | (g << 8) | b;
     }
 
     @Override
