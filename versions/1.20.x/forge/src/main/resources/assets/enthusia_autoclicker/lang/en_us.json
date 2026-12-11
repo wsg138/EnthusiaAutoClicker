@@ -53,6 +53,9 @@
   "screen.enthusia_autoclicker.tab.right": "Right click",
   "screen.enthusia_autoclicker.tab.general": "General",
   "screen.enthusia_autoclicker.pause_focus": "Pause when unfocused",
-  "screen.enthusia_autoclicker.pause_focus.tooltip": "When enabled, pause automated input while you switch to another window or minimize Minecraft. Resume when Minecraft regains focus. Off by default.",
-  "screen.enthusia_autoclicker.title_suffix": " AutoClicker"
+  "screen.enthusia_autoclicker.pause_focus.tooltip": "Pause automated input when Minecraft loses focus, then resume when it regains focus. Off by default. Servers may enforce this setting.",
+  "screen.enthusia_autoclicker.title_suffix": " AutoClicker",
+  "screen.enthusia_autoclicker.pause_menus": "Pause in menus",
+  "screen.enthusia_autoclicker.pause_menus.tooltip": "Pause the automation schedule when a Minecraft menu is open. Off keeps the schedule running; Minecraft can still block gameplay input in menus. On by default. Servers may enforce this setting.",
+  "screen.enthusia_autoclicker.server_locked": "This setting is controlled by the current server. Your saved preference is unchanged."
 }

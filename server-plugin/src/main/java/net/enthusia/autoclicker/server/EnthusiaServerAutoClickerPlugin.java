@@ -39,6 +39,10 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
     private boolean denyTamedAnimals;
     private boolean denyPassiveAnimals;
     private boolean allowArmorStandHitting;
+    private boolean allowAutomaticEating;
+    private boolean allowArmorStandEating;
+    private ServerFeaturePolicy.PauseMode focusPausePolicy;
+    private ServerFeaturePolicy.PauseMode menuPausePolicy;
 
     @Override
     public void onEnable() {
@@ -109,6 +113,19 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
         denyTamedAnimals = getConfig().getBoolean("target-filter.deny-tamed-animals", true);
         denyPassiveAnimals = getConfig().getBoolean("target-filter.deny-passive-animals", true);
         allowArmorStandHitting = getConfig().getBoolean("allow-armor-stand-hitting", true);
+        allowAutomaticEating = getConfig().getBoolean("client-policy.allow-automatic-eating", true);
+        allowArmorStandEating = getConfig().getBoolean("client-policy.allow-armor-stand-eating", true);
+        focusPausePolicy = readPauseMode("client-policy.pause-on-focus-loss");
+        menuPausePolicy = readPauseMode("client-policy.pause-in-menus");
+    }
+
+    private ServerFeaturePolicy.PauseMode readPauseMode(String path) {
+        try {
+            return ServerFeaturePolicy.PauseMode.parse(getConfig().getString(path, "player-choice"));
+        } catch (IllegalArgumentException ex) {
+            getLogger().warning("Invalid " + path + "; using required for safety.");
+            return ServerFeaturePolicy.PauseMode.REQUIRED;
+        }
     }
 
     void reloadSettingsForCommand() {
@@ -129,7 +146,8 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
     void sendFeaturePolicy(org.bukkit.entity.Player player) {
         if (player.isOnline() && player.getListeningPluginChannels().contains(ServerFeaturePolicy.CHANNEL)) {
             player.sendPluginMessage(this, ServerFeaturePolicy.CHANNEL,
-                ServerFeaturePolicy.encode(allowArmorStandHitting));
+                ServerFeaturePolicy.encode(allowArmorStandHitting, allowAutomaticEating, allowArmorStandEating,
+                    focusPausePolicy, menuPausePolicy));
         }
     }
 

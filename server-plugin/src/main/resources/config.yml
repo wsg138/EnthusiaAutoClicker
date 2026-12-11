@@ -2,6 +2,16 @@
 # Ordinary manual player attacks are unaffected. Legacy clients do not enforce this message.
 allow-armor-stand-hitting: true
 
+# Applies only to compatible clients. Does not alter ordinary manual input.
+# Pause modes: player-choice (use the player's preference), required (force on),
+# disabled (force off). Vanilla menus/focus can still prevent normal input.
+# Prefer player-choice or required; disabled can allow unintended background automation.
+client-policy:
+  allow-automatic-eating: true
+  allow-armor-stand-eating: true
+  pause-on-focus-loss: player-choice
+  pause-in-menus: player-choice
+
 # Maximum distance, in blocks, a player can move from the activation point before autoclicking stops.
 # This keeps the tool stationary and prevents walking around while it attacks.
 max-movement-blocks: 0.75

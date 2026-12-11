@@ -43,6 +43,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     private boolean draftFoodEnabled;
     private boolean draftStatusMessages;
     private boolean draftPauseOnFocusLoss;
+    private boolean draftPauseInMenus;
     private boolean draftDurabilityGuard;
     private boolean draftArmorStandEating;
     private boolean draftAutoRestock;
@@ -66,6 +67,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     private Button foodEnabledButton;
     private Button statusMessagesButton;
     private Button pauseFocusButton;
+    private Button pauseMenusButton;
     private Button durabilityGuardButton;
     private Button armorStandEatingButton;
     private Button autoRestockButton;
@@ -83,6 +85,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         draftFoodEnabled = config.foodEnabled();
         draftStatusMessages = config.statusMessages();
         draftPauseOnFocusLoss = config.pauseOnFocusLoss();
+        draftPauseInMenus = config.pauseInMenus();
         draftDurabilityGuard = config.durabilityGuard();
         draftArmorStandEating = config.armorStandEating();
         draftAutoRestock = config.autoRestock();
@@ -239,6 +242,10 @@ public final class AutoclickerSettingsScreen extends Screen {
         pauseFocusButton = addToggleRow(y, "screen.enthusia_autoclicker.pause_focus", "screen.enthusia_autoclicker.pause_focus.tooltip",
             GENERAL_COLOR, () -> draftPauseOnFocusLoss, value -> draftPauseOnFocusLoss = value,
             AutoclickerConfig.DEFAULT_PAUSE_ON_FOCUS_LOSS);
+        y += ROW_HEIGHT;
+        pauseMenusButton = addToggleRow(y, "screen.enthusia_autoclicker.pause_menus", "screen.enthusia_autoclicker.pause_menus.tooltip",
+            GENERAL_COLOR, () -> draftPauseInMenus, value -> draftPauseInMenus = value,
+            AutoclickerConfig.DEFAULT_PAUSE_IN_MENUS);
         return y + ROW_HEIGHT;
     }
 
@@ -343,7 +350,7 @@ public final class AutoclickerSettingsScreen extends Screen {
                 row.control().active ? 0xFFFFFFFF : 0xFF777777
             );
             if (row.contains(mouseX, mouseY, width)) {
-                graphics.setTooltipForNextFrame(font.split(row.tooltip(), Math.max(100, Math.min(225, width - 32))), mouseX, mouseY);
+                graphics.setTooltipForNextFrame(font.split(policyTooltip(row), Math.max(100, Math.min(225, width - 32))), mouseX, mouseY);
             }
         }
         if (!validationMessage.getString().isEmpty()) {
@@ -414,6 +421,29 @@ public final class AutoclickerSettingsScreen extends Screen {
         return y + SECTION_HEIGHT;
     }
 
+    private static Component policyTooltip(ConfigRow row) {
+        for (String key : new String[]{"pause_focus", "pause_menus", "food_enabled",
+                "armor_stand_eating", "auto_restock", "stop_when_out_of_food"}) {
+            String full = "screen.enthusia_autoclicker." + key;
+            if (row.label().equals(Component.translatable(full)) && serverLocked(full)) {
+                return row.tooltip().copy().append(Component.literal(" ")).append(
+                    Component.translatable("screen.enthusia_autoclicker.server_locked").withStyle(ChatFormatting.GOLD));
+            }
+        }
+        return row.tooltip();
+    }
+
+    private static boolean serverLocked(String key) {
+        return switch (key) {
+            case "screen.enthusia_autoclicker.pause_focus" -> ClientFeaturePolicy.focusLocked();
+            case "screen.enthusia_autoclicker.pause_menus" -> ClientFeaturePolicy.menusLocked();
+            case "screen.enthusia_autoclicker.food_enabled", "screen.enthusia_autoclicker.auto_restock",
+                "screen.enthusia_autoclicker.stop_when_out_of_food" -> !ClientFeaturePolicy.foodAllowed();
+            case "screen.enthusia_autoclicker.armor_stand_eating" -> !ClientFeaturePolicy.armorStandEatingAllowed();
+            default -> false;
+        };
+    }
+
     private Button addToggleRow(
         int y,
         String labelKey,
@@ -424,10 +454,12 @@ public final class AutoclickerSettingsScreen extends Screen {
         boolean defaultValue
     ) {
         Button control = addRenderableWidget(Button.builder(toggleLabel(getter.getAsBoolean()), button -> {
+            if (serverLocked(labelKey)) return;
             setter.accept(!getter.getAsBoolean());
             refreshControls();
         }).bounds(controlX(), y + 3, CONTROL_WIDTH, 20).build());
         addResetButton(y, () -> {
+            if (serverLocked(labelKey)) return;
             setter.accept(defaultValue);
             refreshControls();
         });
@@ -455,6 +487,7 @@ public final class AutoclickerSettingsScreen extends Screen {
             refreshControls();
         }).bounds(controlX(), y + 3, CONTROL_WIDTH, 20).build());
         addResetButton(y, () -> {
+            if (serverLocked(labelKey)) return;
             setter.accept(defaultValue);
             refreshControls();
         });
@@ -567,6 +600,7 @@ public final class AutoclickerSettingsScreen extends Screen {
         foodEnabledButton = null;
         statusMessagesButton = null;
         pauseFocusButton = null;
+        pauseMenusButton = null;
         durabilityGuardButton = null;
         armorStandEatingButton = null;
         autoRestockButton = null;
@@ -578,11 +612,12 @@ public final class AutoclickerSettingsScreen extends Screen {
     private void refreshControls() {
         setToggleMessage(leftEnabledButton, draftLeftEnabled);
         setToggleMessage(rightEnabledButton, draftRightEnabled);
-        setToggleMessage(foodEnabledButton, draftFoodEnabled);
+        setToggleMessage(foodEnabledButton, draftFoodEnabled && ClientFeaturePolicy.foodAllowed());
         setToggleMessage(statusMessagesButton, draftStatusMessages);
-        setToggleMessage(pauseFocusButton, draftPauseOnFocusLoss);
+        setToggleMessage(pauseFocusButton, ClientFeaturePolicy.pauseOnFocusLoss(draftPauseOnFocusLoss));
+        setToggleMessage(pauseMenusButton, ClientFeaturePolicy.pauseInMenus(draftPauseInMenus));
         setToggleMessage(durabilityGuardButton, draftDurabilityGuard);
-        setToggleMessage(armorStandEatingButton, draftArmorStandEating);
+        setToggleMessage(armorStandEatingButton, draftArmorStandEating && ClientFeaturePolicy.armorStandEatingAllowed());
         setToggleMessage(autoRestockButton, draftAutoRestock);
         setToggleMessage(stopWhenOutOfFoodButton, draftStopWhenOutOfFood);
 
@@ -595,14 +630,16 @@ public final class AutoclickerSettingsScreen extends Screen {
             rightModeButton.active = draftRightEnabled;
         }
         setActive(leftInterval, draftLeftEnabled && draftLeftMode == ActionMode.CLICK);
-        setActive(foodEnabledButton, draftLeftEnabled);
-        setActive(foodThreshold, draftLeftEnabled && draftFoodEnabled);
+        setActive(foodEnabledButton, draftLeftEnabled && ClientFeaturePolicy.foodAllowed());
+        setActive(pauseFocusButton, !ClientFeaturePolicy.focusLocked());
+        setActive(pauseMenusButton, !ClientFeaturePolicy.menusLocked());
+        setActive(foodThreshold, draftLeftEnabled && draftFoodEnabled && ClientFeaturePolicy.foodAllowed());
         setActive(rightInterval, draftRightEnabled && draftRightMode == ActionMode.CLICK);
         setActive(minimumDurability, draftDurabilityGuard);
-        setActive(armorStandEatingButton, draftFoodEnabled);
-        setActive(autoRestockButton, draftFoodEnabled);
-        setActive(restockAtCount, draftFoodEnabled && draftAutoRestock);
-        setActive(stopWhenOutOfFoodButton, draftFoodEnabled);
+        setActive(armorStandEatingButton, draftFoodEnabled && ClientFeaturePolicy.armorStandEatingAllowed());
+        setActive(autoRestockButton, draftFoodEnabled && ClientFeaturePolicy.foodAllowed());
+        setActive(restockAtCount, draftFoodEnabled && draftAutoRestock && ClientFeaturePolicy.foodAllowed());
+        setActive(stopWhenOutOfFoodButton, draftFoodEnabled && ClientFeaturePolicy.foodAllowed());
     }
 
     private void saveAndClose() {
@@ -619,6 +656,7 @@ public final class AutoclickerSettingsScreen extends Screen {
             config.setFoodEnabled(draftFoodEnabled);
             config.setStatusMessages(draftStatusMessages);
             config.setPauseOnFocusLoss(draftPauseOnFocusLoss);
+            config.setPauseInMenus(draftPauseInMenus);
             config.setDurabilityGuard(draftDurabilityGuard);
             config.setArmorStandEating(draftArmorStandEating);
             config.setAutoRestock(draftAutoRestock);
