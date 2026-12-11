@@ -10,3 +10,4 @@ run/
 crash-reports/
 release-jars/
 modrinth-jars/
+server-plugin/target-26.3/

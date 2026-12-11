@@ -63,3 +63,42 @@ jobs:
           path: server-plugin/target/EnthusiaServerAutoClicker.jar
           if-no-files-found: error
           retention-days: 7
+
+  verify-paper-263:
+    name: Verify Paper 26.3 plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server-plugin
+    steps:
+      - name: Check out exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Java 25
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: server-plugin/pom.xml
+      - name: Build and test Paper 26.3
+        run: mvn -B -ntp -Ppaper-26.3 clean verify
+      - name: Verify public API packaging
+        run: |
+          jar tf target-26.3/EnthusiaServerAutoClicker-26.3.jar > target-26.3/jar-entries.txt
+          grep -Fx 'net/enthusia/autoclicker/server/api/ClientHandshakeSnapshot.class' target-26.3/jar-entries.txt
+          grep -Fx 'net/enthusia/autoclicker/server/api/EnthusiaAutoClickerClientApi.class' target-26.3/jar-entries.txt
+          if grep -Eq '^(org/junit|org/bukkit)/' target-26.3/jar-entries.txt; then
+            echo '::error::Test or provided Paper classes leaked into the plugin JAR.'
+            exit 1
+          fi
+      - name: Upload verified 26.3 server plugin
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: EnthusiaServerAutoClicker-26.3
+          path: server-plugin/target-26.3/EnthusiaServerAutoClicker-26.3.jar
+          if-no-files-found: error
+          retention-days: 7
