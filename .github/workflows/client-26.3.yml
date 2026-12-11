@@ -51,3 +51,22 @@ jobs:
           test -s versions/26.3/fabric/build/libs/EnthusiaAutoClicker-26.3-Fabric.jar
           test -s versions/26.3/forge/build/libs/EnthusiaAutoClicker-26.3-Forge.jar
           test -s versions/26.3/neoforge/build/libs/EnthusiaAutoClicker-26.3-NeoForge.jar
+      - name: Verify Forge resource metadata and settings labels
+        run: |
+          python3 - <<'PY'
+          import json
+          from zipfile import ZipFile
+          from pathlib import Path
+
+          for loader, suffix in [('fabric', 'Fabric'), ('forge', 'Forge'), ('neoforge', 'NeoForge')]:
+              jar = Path(f'versions/26.3/{loader}/build/libs/EnthusiaAutoClicker-26.3-{suffix}.jar')
+              with ZipFile(jar) as archive:
+                  assert archive.testzip() is None, jar
+                  lang = json.loads(archive.read('assets/enthusia_autoclicker/lang/en_us.json'))
+                  for label in ('left', 'right', 'general'):
+                      assert lang[f'screen.enthusia_autoclicker.tab.{label}'], (jar, label)
+                  if loader == 'forge':
+                      metadata = json.loads(archive.read('pack.mcmeta'))['pack']
+                      assert metadata['min_format'] == [97, 1]
+                      assert metadata['max_format'] == [97, 1]
+          PY

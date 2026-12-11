@@ -381,7 +381,7 @@ public final class AutoclickerSettingsScreen extends Screen {
     }
 
     private Component tabLabel(Page tab) {
-        String key = switch (tab) { case CLICKER -> "screen.enthusia_autoclicker.section.left"; case RIGHT -> "screen.enthusia_autoclicker.section.right"; case EXTRAS -> "screen.enthusia_autoclicker.tab.extras"; case GENERAL -> "screen.enthusia_autoclicker.section.general"; };
+        String key = switch (tab) { case CLICKER -> "screen.enthusia_autoclicker.tab.left"; case RIGHT -> "screen.enthusia_autoclicker.tab.right"; case EXTRAS -> "screen.enthusia_autoclicker.tab.extras"; case GENERAL -> "screen.enthusia_autoclicker.tab.general"; };
         return Component.translatable(key).withStyle(
             tab == page ? ChatFormatting.GOLD : ChatFormatting.GRAY,
             tab == page ? ChatFormatting.BOLD : ChatFormatting.RESET
