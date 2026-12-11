@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
+import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.network.Channel;
@@ -52,7 +54,18 @@ public final class EnthusiaAutoClickerForge {
         .add(HandshakePayload.TYPE, HandshakePayload.CODEC, (payload, context) -> {})
         .build();
 
-    public EnthusiaAutoClickerForge(ModContainer container) {
+    private static final Channel<CustomPacketPayload> POLICY_NETWORK =
+        ChannelBuilder.named(ClientFeaturePolicy.PolicyPayload.CHANNEL).optional()
+            .payloadChannel().play().clientbound()
+            .add(ClientFeaturePolicy.PolicyPayload.TYPE, ClientFeaturePolicy.PolicyPayload.CODEC,
+                (payload, context) -> {
+                    context.setPacketHandled(true);
+                    context.enqueueWork(() -> ClientFeaturePolicy.apply(payload));
+                })
+            .build();
+
+    public EnthusiaAutoClickerForge(FMLJavaModLoadingContext context) {
+        ModContainer container = context.getContainer();
         modVersion = container.getModInfo().getVersion().toString();
         Path configPath = FMLPaths.CONFIGDIR.get().resolve("enthusia-autoclicker.properties");
         AutoclickerConfig config = AutoclickerConfig.load(configPath);
@@ -67,6 +80,7 @@ public final class EnthusiaAutoClickerForge {
         TickEvent.ClientTickEvent.Pre.BUS.addListener(ignored -> onClientPreTick());
         TickEvent.ClientTickEvent.Post.BUS.addListener(ignored -> onClientTick());
         ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(this::onClientLogin);
+        ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> ClientFeaturePolicy.reset());
     }
 
     private void registerKeyMappings(RegisterKeyMappingsEvent event) {
@@ -83,6 +97,7 @@ public final class EnthusiaAutoClickerForge {
     }
 
     private void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        ClientFeaturePolicy.reset();
         HANDSHAKE_NETWORK.send(new HandshakePayload(
             1,
             modVersion,

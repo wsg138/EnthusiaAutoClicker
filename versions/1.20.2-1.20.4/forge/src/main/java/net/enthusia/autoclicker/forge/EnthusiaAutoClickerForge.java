@@ -5,6 +5,7 @@ import io.netty.buffer.Unpooled;
 import java.nio.file.Path;
 import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
+import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,8 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import org.lwjgl.glfw.GLFW;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
 @Mod(EnthusiaAutoClickerForge.MOD_ID)
 public final class EnthusiaAutoClickerForge {
@@ -44,6 +47,12 @@ public final class EnthusiaAutoClickerForge {
         CATEGORY_KEY
     );
     private final AutoclickerRuntime runtime;
+    private static final net.minecraftforge.network.EventNetworkChannel POLICY_NETWORK =
+        ChannelBuilder.named(new ResourceLocation(MOD_ID, "policy"))
+            .networkProtocolVersion(1)
+            .optional()
+            .eventNetworkChannel();
+
 
     public EnthusiaAutoClickerForge() {
         Path configPath = FMLPaths.CONFIGDIR.get().resolve("enthusia-autoclicker.properties");
@@ -59,6 +68,8 @@ public final class EnthusiaAutoClickerForge {
 
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onRegisterKeys);
         MinecraftForge.EVENT_BUS.register(this);
+        POLICY_NETWORK.addListener(this::onPolicy);
+
     }
 
     @SubscribeEvent
@@ -70,8 +81,21 @@ public final class EnthusiaAutoClickerForge {
         }
     }
 
+    private void onPolicy(CustomPayloadEvent event) {
+        if (!event.getSource().isClientSide()) return;
+        FriendlyByteBuf buffer = event.getPayload();
+        if (buffer == null || buffer.readableBytes() != 2) return;
+        int protocol = buffer.readUnsignedByte(), flags = buffer.readUnsignedByte();
+        event.getSource().enqueueWork(() -> ClientFeaturePolicy.apply(protocol, flags));
+        event.getSource().setPacketHandled(true);
+    }
+
+    @SubscribeEvent
+    public void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) { ClientFeaturePolicy.reset(); }
+
     @SubscribeEvent
     public void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        ClientFeaturePolicy.reset();
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         buffer.writeByte(1);
         buffer.writeUtf(ModList.get().getModContainerById(MOD_ID)

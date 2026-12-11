@@ -16,6 +16,7 @@ public final class AutoclickerConfig {
     public static final boolean DEFAULT_RIGHT_ENABLED = false;
     public static final boolean DEFAULT_FOOD_ENABLED = false;
     public static final boolean DEFAULT_STATUS_MESSAGES = true;
+    public static final boolean DEFAULT_PAUSE_ON_FOCUS_LOSS = false;
     public static final ActionMode DEFAULT_LEFT_MODE = ActionMode.CLICK;
     public static final ActionMode DEFAULT_RIGHT_MODE = ActionMode.CLICK;
     public static final long DEFAULT_LEFT_INTERVAL_MILLIS = 1_000L;
@@ -34,6 +35,7 @@ public final class AutoclickerConfig {
     private boolean rightEnabled = DEFAULT_RIGHT_ENABLED;
     private boolean foodEnabled = DEFAULT_FOOD_ENABLED;
     private boolean statusMessages = DEFAULT_STATUS_MESSAGES;
+    private boolean pauseOnFocusLoss = DEFAULT_PAUSE_ON_FOCUS_LOSS;
     private ActionMode leftMode = DEFAULT_LEFT_MODE;
     private ActionMode rightMode = DEFAULT_RIGHT_MODE;
     private long leftIntervalMillis = DEFAULT_LEFT_INTERVAL_MILLIS;
@@ -76,6 +78,7 @@ public final class AutoclickerConfig {
                 properties.getProperty("status-messages"),
                 config.statusMessages
             );
+            config.pauseOnFocusLoss = parseBoolean(properties.getProperty("pause-on-focus-loss"), DEFAULT_PAUSE_ON_FOCUS_LOSS);
             config.leftMode = parseMode(leftModeValue, config.leftMode);
             config.rightMode = parseMode(rightModeValue, config.rightMode);
             config.leftIntervalMillis = parseInterval(
@@ -132,6 +135,7 @@ public final class AutoclickerConfig {
         properties.setProperty("right-enabled", Boolean.toString(rightEnabled));
         properties.setProperty("food-enabled", Boolean.toString(foodEnabled));
         properties.setProperty("status-messages", Boolean.toString(statusMessages));
+        properties.setProperty("pause-on-focus-loss", Boolean.toString(pauseOnFocusLoss));
         properties.setProperty("left-mode", leftMode.name().toLowerCase(Locale.ROOT));
         properties.setProperty("right-mode", rightMode.name().toLowerCase(Locale.ROOT));
         properties.setProperty("left-interval-ms", Long.toString(leftIntervalMillis));
@@ -203,6 +207,10 @@ public final class AutoclickerConfig {
     public void setFoodEnabled(boolean foodEnabled) {
         this.foodEnabled = foodEnabled;
     }
+
+    public boolean pauseOnFocusLoss() { return pauseOnFocusLoss; }
+
+    public void setPauseOnFocusLoss(boolean value) { pauseOnFocusLoss = value; }
 
     public boolean statusMessages() {
         return statusMessages;
