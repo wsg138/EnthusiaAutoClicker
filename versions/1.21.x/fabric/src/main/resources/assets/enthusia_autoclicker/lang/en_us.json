@@ -4,6 +4,9 @@
   "key.enthusia_autoclicker.settings": "Open Settings",
   "screen.enthusia_autoclicker.title": "Enthusia AutoClicker Settings",
   "screen.enthusia_autoclicker.tab.clicker": "Clicker",
+  "screen.enthusia_autoclicker.tab.left": "Left click",
+  "screen.enthusia_autoclicker.tab.right": "Right click",
+  "screen.enthusia_autoclicker.tab.general": "General",
   "screen.enthusia_autoclicker.tab.extras": "Extras",
   "screen.enthusia_autoclicker.section.left": "LEFT CLICKER",
   "screen.enthusia_autoclicker.section.right": "RIGHT CLICKER",
@@ -48,5 +51,7 @@
   "screen.enthusia_autoclicker.off": "OFF",
   "screen.enthusia_autoclicker.validation.whole_number": "Enter a whole number.",
   "mode.enthusia_autoclicker.click": "CLICK",
-  "mode.enthusia_autoclicker.hold": "HOLD"
+  "mode.enthusia_autoclicker.hold": "HOLD",
+  "screen.enthusia_autoclicker.pause_focus": "Pause when unfocused",
+  "screen.enthusia_autoclicker.pause_focus.tooltip": "Optional: pause automated input while Minecraft is not focused. Off by default."
 }

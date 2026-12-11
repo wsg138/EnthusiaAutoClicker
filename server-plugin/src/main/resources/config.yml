@@ -1,3 +1,7 @@
+# Allow automated attacks on armor stands (server command and policy-aware clients).
+# Ordinary manual player attacks are unaffected. Legacy clients do not enforce this message.
+allow-armor-stand-hitting: true
+
 # Maximum distance, in blocks, a player can move from the activation point before autoclicking stops.
 # This keeps the tool stationary and prevents walking around while it attacks.
 max-movement-blocks: 0.75

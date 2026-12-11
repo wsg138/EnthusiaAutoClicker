@@ -5,7 +5,7 @@
 
     <groupId>net.enthusia.autoclicker</groupId>
     <artifactId>enthusia-server-autoclicker</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>EnthusiaServerAutoClicker</name>
@@ -13,6 +13,9 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <paper.api.version>1.20.4-R0.1-SNAPSHOT</paper.api.version>
+        <plugin.jar.name>EnthusiaServerAutoClicker</plugin.jar.name>
+        <plugin.build.dir>${project.basedir}/target</plugin.build.dir>
         <junit.version>5.12.2</junit.version>
     </properties>
 
@@ -27,7 +30,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.20.4-R0.1-SNAPSHOT</version>
+            <version>${paper.api.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -39,14 +42,15 @@
     </dependencies>
 
     <build>
-        <finalName>EnthusiaServerAutoClicker</finalName>
+        <directory>${plugin.build.dir}</directory>
+        <finalName>${plugin.jar.name}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>17</release>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
             <plugin>
@@ -56,4 +60,15 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>paper-26.3</id>
+            <properties>
+                <paper.api.version>26.3.build.255-stable</paper.api.version>
+                <maven.compiler.release>25</maven.compiler.release>
+                <plugin.jar.name>EnthusiaServerAutoClicker-26.3</plugin.jar.name>
+                <plugin.build.dir>${project.basedir}/target-26.3</plugin.build.dir>
+            </properties>
+        </profile>
+    </profiles>
 </project>

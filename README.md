@@ -18,8 +18,9 @@ The client mod is client-only and rate-limited. It drives Minecraft's normal att
 | 1.21.x | Yes | Fabric JAR | Yes | Yes | 21 |
 | 26.1.x | Yes | Fabric JAR | Yes | Yes | 25 |
 | 26.2 | Yes | Fabric JAR | Yes | Yes | 25 |
+| 26.3 | Yes | Fabric JAR | Yes | Yes | 25 |
 
-The 26.1.x Fabric metadata also accepts later compatible 26.1.x hotfixes. Minecraft 26.2 is published as a separate compatibility band because Minecraft client APIs changed between 26.1.x and 26.2.
+The 26.1.x Fabric metadata also accepts later compatible 26.1.x hotfixes. Minecraft 26.2 is published as a separate compatibility band because Minecraft client APIs changed between 26.1.x and 26.2. Minecraft 26.3 has an independent loader build to keep previous build tooling and compatibility bands intact.
 
 Quilt Loader supports Fabric mods, so the Fabric JAR is also the Quilt artifact. A separate Quilt-only build would duplicate the same code without improving compatibility.
 
@@ -84,7 +85,7 @@ See **[`server-plugin/README.md`](server-plugin/README.md)** for the exact curre
 
 ## Build
 
-Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6` and `1.21.x` artifacts target Java 21, and the `26.1.x` and `26.2` artifacts require Java 25.
+Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6` and `1.21.x` artifacts target Java 21, and the `26.1.x`, `26.2` and `26.3` artifacts require Java 25.
 
 ```powershell
 .\gradlew.bat build
@@ -109,6 +110,11 @@ Output JARs:
 - `versions/26.x/neoforge/build/libs/EnthusiaAutoClicker-26.1.x-NeoForge.jar`
 - `versions/26.2/forge/build/libs/EnthusiaAutoClicker-26.2-Forge.jar`
 - `versions/26.2/neoforge/build/libs/EnthusiaAutoClicker-26.2-NeoForge.jar`
+- `versions/26.3/fabric/build/libs/EnthusiaAutoClicker-26.3-Fabric.jar`
+- `versions/26.3/forge/build/libs/EnthusiaAutoClicker-26.3-Forge.jar`
+- `versions/26.3/neoforge/build/libs/EnthusiaAutoClicker-26.3-NeoForge.jar`
+
+To build just the 26.3 clients with Java 25: `.\gradlew.bat -p versions/26.3 build`. On Linux/macOS use `./gradlew -p versions/26.3 build`.
 
 To build and collect only the publishable runtime JARs in one place:
 
@@ -121,3 +127,11 @@ The files are copied to the ignored `release-jars/` directory.
 ## Client-Mod Configuration
 
 Client settings are stored in `config/enthusia-autoclicker.properties`. Writes use a temporary file and an atomic replacement when the filesystem supports it.
+
+### Minecraft 26.3 (1.3.3) server policies and upgrade notes
+
+Existing releases remain available. Your config and key bindings are retained when updating the same Minecraft instance. The 26.3 settings screen has separate left-click, right-click, extras and general pages. Pause on focus loss is optional and defaults to off; the new config key is additive.
+
+A server running EnthusiaServerAutoClicker 1.1.0 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 26.3 client displays the advertised policy and pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+
+Keep the old releases accessible and upload each 26.3 loader separately with the correct dependencies.

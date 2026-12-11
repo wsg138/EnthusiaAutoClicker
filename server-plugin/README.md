@@ -123,9 +123,9 @@ Reloads the server-plugin configuration and stops all currently active autoclick
 
 Permissions:
 
-- `enthusia.autoclicker.use` — player command; granted by default
-- `enthusia.autoclicker.check` — client-mod detection check; operator by default
-- `enthusia.autoclicker.admin` — configuration reload; operator by default
+- `enthusia.autoclicker.use` â€” player command; granted by default
+- `enthusia.autoclicker.check` â€” client-mod detection check; operator by default
+- `enthusia.autoclicker.admin` â€” configuration reload; operator by default
 
 ## Current SMP configuration summary
 
@@ -154,3 +154,15 @@ mvn package
 ```
 
 The plugin JAR is written to `target/EnthusiaServerAutoClicker.jar`.
+
+For Paper 26.3, use Java 25 and the explicit compatibility profile:
+
+```powershell
+mvn -Ppaper-26.3 clean verify
+```
+
+The 26.3 artifact is written to `target-26.3/EnthusiaServerAutoClicker-26.3.jar`. The default build retains Java 17 bytecode and the original Paper API baseline. Build and retain both artifacts separately; do not install both on the same server.
+
+### Armor stand automation policy (1.1.0)
+
+Set `allow-armor-stand-hitting: false` in config.yml and run /autoclick reload. Default is true, including for existing configs without the key. It disables plugin-controlled armor stand attacks and advertises the restriction to compatible 26.3 clients. The policy overrides the armor stand allowlist. Manual attacks are not globally cancelled. Old or third-party clients do not necessarily respect the policy; this is not an anti-cheat system.

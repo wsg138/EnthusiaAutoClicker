@@ -42,6 +42,18 @@ final class AutoClickListener implements Listener {
     }
 
     @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> plugin.sendFeaturePolicy(event.getPlayer()), 10L);
+    }
+
+    @EventHandler
+    public void onRegisterChannel(org.bukkit.event.player.PlayerRegisterChannelEvent event) {
+        if (ServerFeaturePolicy.CHANNEL.equals(event.getChannel())) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.sendFeaturePolicy(event.getPlayer()));
+        }
+    }
+
+    @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         service.disable(event.getPlayer(), "");
         handshakeService.markOffline(event.getPlayer().getUniqueId());

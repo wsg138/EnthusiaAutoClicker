@@ -1,0 +1,57 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+base {
+    archivesName = "EnthusiaAutoClicker-${mc263_minecraft_version_label}-Fabric"
+}
+
+repositories {
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc263_minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${mc263_fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${mc263_fabric_api_version}"
+    compileOnly "com.terraformersmc:modmenu:${mc263_modmenu_version}"
+}
+
+sourceSets.main.java.srcDirs(
+    '../../../common/src/main/java',
+    '../shared-client/src/main/java'
+)
+
+processResources {
+    from('../../1.21.x/fabric/src/main/resources/assets') {
+        into 'assets'
+    }
+    inputs.property 'version', mod_version
+    inputs.property 'minecraft_version_range', mc263_minecraft_version_range
+    inputs.property 'java_version', 25
+    inputs.property 'modmenu_version', mc263_modmenu_version
+    inputs.property 'fabric_loader_version', mc263_fabric_loader_version
+    filesMatching('fabric.mod.json') {
+        expand(
+            version: mod_version,
+            minecraft_version_range: mc263_minecraft_version_range,
+            java_version: 25,
+            modmenu_version: mc263_modmenu_version,
+            fabric_loader_version: mc263_fabric_loader_version
+        )
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion = ''
+}

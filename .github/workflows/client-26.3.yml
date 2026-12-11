@@ -1,0 +1,72 @@
+name: Minecraft 26.3 client builds
+
+on:
+  push:
+    paths:
+      - 'versions/26.3/**'
+      - 'versions/1.21.x/fabric/src/main/resources/**'
+      - 'common/**'
+      - 'gradle.properties'
+      - 'build.gradle'
+      - 'gradle/wrapper/**'
+      - '.github/workflows/client-26.3.yml'
+  pull_request:
+    paths:
+      - 'versions/26.3/**'
+      - 'versions/1.21.x/fabric/src/main/resources/**'
+      - 'common/**'
+      - 'gradle.properties'
+      - 'build.gradle'
+      - 'gradle/wrapper/**'
+      - '.github/workflows/client-26.3.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-26.3-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Java 25
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Test shared client logic
+        run: bash gradlew :common:test --configure-on-demand --console=plain
+      - name: Build 26.3 Fabric, Forge and NeoForge
+        run: bash gradlew -p versions/26.3 build --console=plain
+      - name: Verify runtime JARs exist
+        run: |
+          test -s versions/26.3/fabric/build/libs/EnthusiaAutoClicker-26.3-Fabric.jar
+          test -s versions/26.3/forge/build/libs/EnthusiaAutoClicker-26.3-Forge.jar
+          test -s versions/26.3/neoforge/build/libs/EnthusiaAutoClicker-26.3-NeoForge.jar
+      - name: Verify Forge resource metadata and settings labels
+        run: |
+          python3 - <<'PY'
+          import json
+          from zipfile import ZipFile
+          from pathlib import Path
+
+          for loader, suffix in [('fabric', 'Fabric'), ('forge', 'Forge'), ('neoforge', 'NeoForge')]:
+              jar = Path(f'versions/26.3/{loader}/build/libs/EnthusiaAutoClicker-26.3-{suffix}.jar')
+              with ZipFile(jar) as archive:
+                  assert archive.testzip() is None, jar
+                  lang = json.loads(archive.read('assets/enthusia_autoclicker/lang/en_us.json'))
+                  for label in ('left', 'right', 'general'):
+                      assert lang[f'screen.enthusia_autoclicker.tab.{label}'], (jar, label)
+                  if loader == 'forge':
+                      metadata = json.loads(archive.read('pack.mcmeta'))['pack']
+                      assert metadata['min_format'] == [97, 1]
+                      assert metadata['max_format'] == [97, 1]
+          PY

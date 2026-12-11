@@ -38,6 +38,7 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
     private Set<EntityType> deniedTargetTypes;
     private boolean denyTamedAnimals;
     private boolean denyPassiveAnimals;
+    private boolean allowArmorStandHitting;
 
     @Override
     public void onEnable() {
@@ -50,6 +51,7 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
         InternalCombatTracker internalCombatTracker = new InternalCombatTracker(this);
         service = new AutoClickService(this, combatX, internalCombatTracker);
         handshakeService = new ClientHandshakeService();
+        getServer().getMessenger().registerOutgoingPluginChannel(this, ServerFeaturePolicy.CHANNEL);
         applyClientEvidencePolicy();
         getServer().getMessenger().registerIncomingPluginChannel(
             this,
@@ -81,6 +83,7 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
         }
         getServer().getServicesManager().unregisterAll(this);
         getServer().getMessenger().unregisterIncomingPluginChannel(this);
+        getServer().getMessenger().unregisterOutgoingPluginChannel(this);
         if (handshakeService != null) {
             handshakeService.clear();
         }
@@ -105,15 +108,28 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
         deniedTargetTypes = parseEntityTypes("target-filter.denied-types");
         denyTamedAnimals = getConfig().getBoolean("target-filter.deny-tamed-animals", true);
         denyPassiveAnimals = getConfig().getBoolean("target-filter.deny-passive-animals", true);
+        allowArmorStandHitting = getConfig().getBoolean("allow-armor-stand-hitting", true);
     }
 
     void reloadSettingsForCommand() {
         reloadConfig();
         reloadSettings();
         applyClientEvidencePolicy();
+        getServer().getOnlinePlayers().forEach(this::sendFeaturePolicy);
         if (combatX != null) {
             combatX.resetAvailabilityWarning();
             combatX.refresh();
+        }
+    }
+
+    boolean allowArmorStandHitting() {
+        return allowArmorStandHitting;
+    }
+
+    void sendFeaturePolicy(org.bukkit.entity.Player player) {
+        if (player.isOnline() && player.getListeningPluginChannels().contains(ServerFeaturePolicy.CHANNEL)) {
+            player.sendPluginMessage(this, ServerFeaturePolicy.CHANNEL,
+                ServerFeaturePolicy.encode(allowArmorStandHitting));
         }
     }
 
