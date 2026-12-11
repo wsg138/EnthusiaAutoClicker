@@ -130,8 +130,8 @@ Client settings are stored in `config/enthusia-autoclicker.properties`. Writes u
 
 ### Minecraft 26.3 (1.3.3) server policies and upgrade notes
 
-Existing releases remain available. Your config and key bindings are retained when updating the same Minecraft instance. The 26.3 settings screen has separate left-click, right-click, extras and general pages. Pause on focus loss is optional and defaults to off; the new config key is additive.
+Existing releases remain available. Your config and key bindings are retained when updating the same Minecraft instance. The 26.3 settings screen has separate left-click, right-click, extras and general pages. Version 1.3.4 adds the Enthusia brand gradient, clearer wrapped tooltips and removes the persistent server-policy banner; restrictions remain enforced. Pause on focus loss is optional and defaults to off; the new config key is additive.
 
-A server running EnthusiaServerAutoClicker 1.1.0 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 26.3 client displays the advertised policy and pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+A server running EnthusiaServerAutoClicker 1.1.0 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 26.3 client pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
 
 Keep the old releases accessible and upload each 26.3 loader separately with the correct dependencies.
