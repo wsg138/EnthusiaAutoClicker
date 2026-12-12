@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[47,)"
+loaderVersion="[50,)"
 license="All-Rights-Reserved"
 clientSideOnly=true
 
@@ -17,7 +17,7 @@ displayTest="IGNORE_ALL_VERSION"
 [[dependencies.enthusia_autoclicker]]
 modId="forge"
 mandatory=true
-versionRange="[47.3.0,)"
+versionRange="[50.2.8,)"
 ordering="NONE"
 side="CLIENT"
 

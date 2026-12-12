@@ -15,10 +15,13 @@ The client mod is client-only and rate-limited. It drives Minecraft's normal att
 | 1.20.1 | Yes | Fabric JAR | Yes | No | 17 |
 | 1.20.2-1.20.4 | Yes | Fabric JAR | Yes | No | 17 |
 | 1.20.5-1.20.6 | Yes | Fabric JAR | Yes | No | 21 |
-| 1.21.x | Yes | Fabric JAR | Yes | Yes | 21 |
+| 1.21.1 | Yes | Fabric JAR | Yes | Yes | 21 |
+| 1.21.11 | Yes | Fabric JAR | Yes | Yes | 21 |
 | 26.1.x | Yes | Fabric JAR | Yes | Yes | 25 |
 | 26.2 | Yes | Fabric JAR | Yes | Yes | 25 |
 | 26.3 | Yes | Fabric JAR | Yes | Yes | 25 |
+
+The 1.21.11 artifact is built against 1.21.11 and is not compatible with 1.21.1. Use the dedicated 1.21.1 artifact. Other 1.21 patch versions require separate compatibility validation before publication.
 
 The 26.1.x Fabric metadata also accepts later compatible 26.1.x hotfixes. Minecraft 26.2 is published as a separate compatibility band because Minecraft client APIs changed between 26.1.x and 26.2. Minecraft 26.3 has an independent loader build to keep previous build tooling and compatibility bands intact.
 
@@ -47,7 +50,7 @@ Click intervals support decimal tick values and cannot be configured below 12.5 
 
 ## Client-Mod Safety Behavior
 
-- All automated input pauses while any screen or GUI is open.
+- Pause in menus defaults to enabled; a cooperating server can require or disable this setting. Vanilla GUI input handling still applies.
 - Synthetic held inputs are released when paused or disabled.
 - One-shot clicks are queued through Minecraft's normal key mapping click path.
 - Left-click input is suppressed while the player is actively using an item.
@@ -85,7 +88,7 @@ See **[`server-plugin/README.md`](server-plugin/README.md)** for the exact curre
 
 ## Build
 
-Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6` and `1.21.x` artifacts target Java 21, and the `26.1.x`, `26.2` and `26.3` artifacts require Java 25.
+Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6`, `1.21.1` and `1.21.11` artifacts target Java 21, and the `26.1.x`, `26.2` and `26.3` artifacts require Java 25.
 
 ```powershell
 .\gradlew.bat build
@@ -101,11 +104,14 @@ Output JARs:
 - `versions/1.20.2-1.20.4/forge/build/libs/EnthusiaAutoClicker-1.20.2-1.20.4-Forge.jar`
 - `versions/1.20.5-1.20.6/fabric/build/libs/EnthusiaAutoClicker-1.20.5-1.20.6-Fabric.jar`
 - `versions/1.20.5-1.20.6/forge/build/libs/EnthusiaAutoClicker-1.20.5-1.20.6-Forge.jar`
-- `versions/1.21.x/fabric/build/libs/EnthusiaAutoClicker-1.21.x-Fabric.jar`
+- `versions/1.21.1/fabric/build/libs/EnthusiaAutoClicker-1.21.1-Fabric.jar`
+- `versions/1.21.1/forge/build/libs/EnthusiaAutoClicker-1.21.1-Forge.jar`
+- `versions/1.21.1/neoforge/build/libs/EnthusiaAutoClicker-1.21.1-NeoForge.jar`
+- `versions/1.21.x/fabric/build/libs/EnthusiaAutoClicker-1.21.11-Fabric.jar`
 - `versions/26.x/fabric/build/libs/EnthusiaAutoClicker-26.1.x-Fabric.jar`
 - `versions/26.2/fabric/build/libs/EnthusiaAutoClicker-26.2-Fabric.jar`
-- `versions/1.21.x/forge/build/libs/EnthusiaAutoClicker-1.21.x-Forge.jar`
-- `versions/1.21.x/neoforge/build/libs/EnthusiaAutoClicker-1.21.x-NeoForge.jar`
+- `versions/1.21.x/forge/build/libs/EnthusiaAutoClicker-1.21.11-Forge.jar`
+- `versions/1.21.x/neoforge/build/libs/EnthusiaAutoClicker-1.21.11-NeoForge.jar`
 - `versions/26.x/forge/build/libs/EnthusiaAutoClicker-26.1.x-Forge.jar`
 - `versions/26.x/neoforge/build/libs/EnthusiaAutoClicker-26.1.x-NeoForge.jar`
 - `versions/26.2/forge/build/libs/EnthusiaAutoClicker-26.2-Forge.jar`
@@ -128,10 +134,12 @@ The files are copied to the ignored `release-jars/` directory.
 
 Client settings are stored in `config/enthusia-autoclicker.properties`. Writes use a temporary file and an atomic replacement when the filesystem supports it.
 
-### Minecraft 26.3 (1.3.3) server policies and upgrade notes
+### Server policies and upgrade notes (1.3.5)
 
 Existing releases remain available. Your config and key bindings are retained when updating the same Minecraft instance. The 26.3 settings screen has separate left-click, right-click, extras and general pages. Version 1.3.4 adds the Enthusia brand gradient, clearer wrapped tooltips and removes the persistent server-policy banner; restrictions remain enforced. Pause on focus loss is optional and defaults to off; the new config key is additive.
 
-A server running EnthusiaServerAutoClicker 1.1.0 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 26.3 client pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+A server running EnthusiaServerAutoClicker 1.1.1 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 1.3.5 client pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+
+The plugin also advertises automatic eating and armor-stand eating permissions, and independent pause-on-focus-loss and pause-in-menus policies (player-choice, required, disabled). Players retain their saved preferences; servers without the plugin do not override them.
 
 Keep the old releases accessible and upload each 26.3 loader separately with the correct dependencies.
