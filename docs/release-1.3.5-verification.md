@@ -11,9 +11,9 @@ EnthusiaAutoClicker-1.20-Fabric.jar | Minecraft 1.20 | Fabric
 EnthusiaAutoClicker-1.20-Forge.jar | Minecraft 1.20 | Forge
 EnthusiaAutoClicker-1.20.1-Fabric.jar | Minecraft 1.20.1 | Fabric
 EnthusiaAutoClicker-1.20.1-Forge.jar | Minecraft 1.20.1 | Forge
-EnthusiaAutoClicker-1.20.2-1.20.4-Fabric.jar | Minecraft 1.20.2; 1.20.4 | Fabric
-EnthusiaAutoClicker-1.20.2-1.20.4-Forge.jar | Minecraft 1.20.2 | Forge
-EnthusiaAutoClicker-1.20.5-1.20.6-Fabric.jar | Minecraft 1.20.6 | Fabric
+EnthusiaAutoClicker-1.20.2-1.20.4-Fabric.jar | Minecraft 1.20.2; 1.20.3; 1.20.4 | Fabric
+EnthusiaAutoClicker-1.20.2-1.20.4-Forge.jar | Minecraft 1.20.2; 1.20.3; 1.20.4 | Forge
+EnthusiaAutoClicker-1.20.5-1.20.6-Fabric.jar | Minecraft 1.20.5; 1.20.6 | Fabric
 EnthusiaAutoClicker-1.20.5-1.20.6-Forge.jar | Minecraft 1.20.6 | Forge
 EnthusiaAutoClicker-1.21.1-Fabric.jar | Minecraft 1.21.1 | Fabric
 EnthusiaAutoClicker-1.21.1-Forge.jar | Minecraft 1.21.1 | Forge
@@ -21,7 +21,7 @@ EnthusiaAutoClicker-1.21.1-NeoForge.jar | Minecraft 1.21.1 | NeoForge
 EnthusiaAutoClicker-1.21.11-Fabric.jar | Minecraft 1.21.11 | Fabric
 EnthusiaAutoClicker-1.21.11-Forge.jar | Minecraft 1.21.11 | Forge
 EnthusiaAutoClicker-1.21.11-NeoForge.jar | Minecraft 1.21.11 | NeoForge
-EnthusiaAutoClicker-26.1.x-Fabric.jar | Minecraft 26.1.2 | Fabric
+EnthusiaAutoClicker-26.1.x-Fabric.jar | Minecraft 26.1.1; 26.1.2 | Fabric
 EnthusiaAutoClicker-26.1.x-Forge.jar | Minecraft 26.1.2 | Forge
 EnthusiaAutoClicker-26.1.x-NeoForge.jar | Minecraft 26.1.2 | NeoForge
 EnthusiaAutoClicker-26.2-Fabric.jar | Minecraft 26.2 | Fabric
