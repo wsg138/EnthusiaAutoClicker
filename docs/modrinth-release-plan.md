@@ -2,7 +2,7 @@
 
 ## Existing client project
 - Project: https://modrinth.com/mod/enthusia-autoclicker
-- Version 1.3.4: separate Fabric, Forge and NeoForge uploads for Minecraft 26.3, Java 25.
+- Version 1.3.5: 57 exact client JARs across Minecraft 1.20 through 26.3, including Quilt compatibility. Follow docs/release-1.3.5-verification.md for exact game/loader tags.
 - Fabric API required; Mod Menu optional.
 - Do not delete, archive, overwrite or retag existing versions.
 - Changelog: Minecraft 26.3 support, four organized settings tabs, Enthusia gradient title, clearer multiline tooltips, optional focus pause (off by default), and server-configurable armor stand restrictions. Existing settings and key bindings are retained.
@@ -16,7 +16,7 @@
 - Source and issue tracker: https://github.com/wsg138/EnthusiaAutoClicker
 - Commands: /autoclick, /autoclick <ticks>, /autoclick off, /autoclick status. Admin: /autoclick check <player>, /autoclick reload.
 - Configurable target restrictions, movement and PvP safeguards; optional client mod. Handshake is not secure proof of compliance.
-- Initial version: 1.1.0. Separate legacy Java 17 artifact and Paper 26.3 Java 25 artifact. Tag only verified game versions.
+- Initial version: 1.1.1. Separate legacy Java 17 artifact and Paper 26.3 Java 25 artifact. Tag only verified game versions.
 - Use the repository's actual license; confirm slug and ownership before submission.
 
 ## Publication gate
