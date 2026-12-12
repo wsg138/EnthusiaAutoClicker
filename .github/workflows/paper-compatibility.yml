@@ -1,0 +1,68 @@
+name: Paper server plugin compatibility smoke
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/paper-compatibility.yml"
+      - "tools/smoke_paper_compat.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  paper:
+    name: Paper ${{ matrix.paper }} build ${{ matrix.build }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { paper: "1.21", build: 130, sha256: "ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5", java: "21", artifact: "legacy" }
+          - { paper: "1.21.1", build: 133, sha256: "39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9", java: "21", artifact: "legacy" }
+          - { paper: "1.21.3", build: 83, sha256: "87e973e1d338e869e7fdbc4b8fadc1579d7bb0246a0e0cf6e5700ace6c8bc17e", java: "21", artifact: "legacy" }
+          - { paper: "1.21.4", build: 232, sha256: "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc", java: "21", artifact: "legacy" }
+          - { paper: "1.21.6", build: 48, sha256: "35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214", java: "21", artifact: "legacy" }
+          - { paper: "1.21.7", build: 32, sha256: "83838188699cb2837e55b890fb1a1d39ad0710285ed633fbf9fc14e9f47ce078", java: "21", artifact: "legacy" }
+          - { paper: "1.21.8", build: 60, sha256: "8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e", java: "21", artifact: "legacy" }
+          - { paper: "1.21.10", build: 130, sha256: "158703f75a26f842ea656b3dc6d75bf3d1ec176b97a2c36384d0b80b3871af53", java: "21", artifact: "legacy" }
+          - { paper: "1.21.11", build: 132, sha256: "5ffef465eeeb5f2a3c23a24419d97c51afd7dbb4923ff42df9a3f58bba1ccfba", java: "21", artifact: "legacy" }
+          - { paper: "26.1.2", build: 74, sha256: "1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7", java: "25", artifact: "legacy" }
+          - { paper: "26.2", build: 135, sha256: "ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1", java: "25", artifact: "legacy" }
+          - { paper: "26.3", build: 273, sha256: "2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364", java: "25", artifact: "modern" }
+    steps:
+      - name: Check out exact fixture
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install the target runtime
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Fetch exact Paper and plugin JARs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAPER_VERSION: ${{ matrix.paper }}
+          PAPER_BUILD: ${{ matrix.build }}
+          PAPER_SHA256: ${{ matrix.sha256 }}
+          PLUGIN_VARIANT: ${{ matrix.artifact }}
+        run: python3 tools/smoke_paper_compat.py fetch
+
+      - name: Smoke-test real server and console commands
+        run: python3 tools/smoke_paper_compat.py smoke
+
+      - name: Retain the disposable server log
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: paper-${{ matrix.paper }}-${{ matrix.build }}-smoke
+          path: ${{ runner.temp }}/enthusia-paper-smoke/smoke.log
+          if-no-files-found: ignore
+          retention-days: 7
