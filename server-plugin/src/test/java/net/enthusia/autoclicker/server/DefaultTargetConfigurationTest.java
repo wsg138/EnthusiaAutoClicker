@@ -1,5 +1,6 @@
 package net.enthusia.autoclicker.server;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class DefaultTargetConfigurationTest {
     @Test
-    void defaultFilterAllowsArmorStandsButStillDeniesPlayersAndVillagers() throws IOException {
+    void defaultFilterAllowsAnimalsAndOtherMobsButDeniesPlayers() throws IOException {
         try (InputStream input = DefaultTargetConfigurationTest.class.getResourceAsStream("/config.yml")) {
             assertNotNull(input);
             YamlConfiguration config = YamlConfiguration.loadConfiguration(
@@ -23,8 +24,12 @@ class DefaultTargetConfigurationTest {
 
             assertFalse(deniedTypes.contains("ARMOR_STAND"));
             assertTrue(deniedTypes.contains("PLAYER"));
-            assertTrue(deniedTypes.contains("VILLAGER"));
-            assertTrue(deniedTypes.contains("WANDERING_TRADER"));
+            assertEquals(List.of("PLAYER"), deniedTypes);
+            assertEquals("DENYLIST", config.getString("target-filter.mode"));
+            assertTrue(config.contains("target-filter.deny-passive-animals"));
+            assertTrue(config.contains("target-filter.deny-tamed-animals"));
+            assertFalse(config.getBoolean("target-filter.deny-passive-animals"));
+            assertFalse(config.getBoolean("target-filter.deny-tamed-animals"));
         }
     }
 }
