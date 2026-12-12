@@ -33,7 +33,7 @@ final class AutoclickerExtrasRuntime {
             || !(entityHit.getEntity() instanceof ArmorStand)) {
             return true;
         }
-        return config.armorStandEating()
+        return ClientFeaturePolicy.armorStandEatingAllowed() && config.armorStandEating()
             && enabledForMillis >= ARMOR_STAND_EATING_DELAY_MILLIS;
     }
 
@@ -56,6 +56,7 @@ final class AutoclickerExtrasRuntime {
     private TickResult manageFoodInventory(Minecraft client, long nowMillis) {
         if (!config.leftEnabled()
             || !config.foodEnabled()
+            || !ClientFeaturePolicy.foodAllowed()
             || client.player == null
             || client.gameMode == null
             || client.player.isUsingItem()

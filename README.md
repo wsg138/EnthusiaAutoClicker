@@ -13,18 +13,21 @@ The client mod is client-only and rate-limited. It drives Minecraft's normal att
 |---|---:|---:|---:|---:|---:|
 | 1.20 | Yes | Fabric JAR | Yes | No | 17 |
 | 1.20.1 | Yes | Fabric JAR | Yes | No | 17 |
-| 1.20.2-1.20.4 | Yes | Fabric JAR | Yes | No | 17 |
-| 1.20.5-1.20.6 | Yes | Fabric JAR | Yes | No | 21 |
-| 1.21.x | Yes | Fabric JAR | Yes | Yes | 21 |
-| 26.1.x | Yes | Fabric JAR | Yes | Yes | 25 |
+| 1.20.2–1.20.4 | Yes | Fabric JAR | Yes | No | 17 |
+| 1.20.5 | Yes | Fabric JAR | No | No | 21 |
+| 1.20.6 | Yes | Fabric JAR | Yes | No | 21 |
+| 1.21–1.21.11 | Exact version | Fabric JAR | Exact version, except 1.21.2 | Exact version | 21 |
+| 26.1–26.1.2 | Yes | Fabric JAR | Exact version | Exact version | 25 |
 | 26.2 | Yes | Fabric JAR | Yes | Yes | 25 |
 | 26.3 | Yes | Fabric JAR | Yes | Yes | 25 |
 
-The 26.1.x Fabric metadata also accepts later compatible 26.1.x hotfixes. Minecraft 26.2 is published as a separate compatibility band because Minecraft client APIs changed between 26.1.x and 26.2. Minecraft 26.3 has an independent loader build to keep previous build tooling and compatibility bands intact.
+Use the precise game version and loader listed in the release upload matrix. Minecraft 1.21 patch versions need distinct builds because game APIs changed throughout the series. Forge never released a Minecraft 1.21.2 loader; use Fabric or NeoForge on that version. Certain NeoForge versions have only beta loader releases.
 
-Quilt Loader supports Fabric mods, so the Fabric JAR is also the Quilt artifact. A separate Quilt-only build would duplicate the same code without improving compatibility.
+The same Fabric JAR is used on compatible Quilt installations. Quilt compatibility depends on the loader and Fabric API versions; consult the release verification matrix before tagging a file for Quilt.
 
-Minecraft 1.20 is published as four separate compatibility bands because Mojang changed client APIs mid-series: `1.20`, `1.20.1`, `1.20.2-1.20.4`, and `1.20.5-1.20.6`. Releases therefore use one JAR per Minecraft compatibility band and loader, not one universal 1.20 JAR.
+Minecraft 1.20 uses four compatibility bands: 1.20, 1.20.1, 1.20.2–1.20.4, and 1.20.5–1.20.6. Forge supports 1.20.6, not 1.20.5. Earlier 26.1 Forge and NeoForge have separate exact builds.
+
+See [the compatibility build instructions](docs/compatibility-builds.md) for the additional exact targets beyond the base Gradle releaseJars task.
 
 ## Client-Mod Usage
 
@@ -47,7 +50,7 @@ Click intervals support decimal tick values and cannot be configured below 12.5 
 
 ## Client-Mod Safety Behavior
 
-- All automated input pauses while any screen or GUI is open.
+- Pause in menus defaults to enabled; a cooperating server can require or disable this setting. Vanilla GUI input handling still applies.
 - Synthetic held inputs are released when paused or disabled.
 - One-shot clicks are queued through Minecraft's normal key mapping click path.
 - Left-click input is suppressed while the player is actively using an item.
@@ -85,7 +88,7 @@ See **[`server-plugin/README.md`](server-plugin/README.md)** for the exact curre
 
 ## Build
 
-Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6` and `1.21.x` artifacts target Java 21, and the `26.1.x`, `26.2` and `26.3` artifacts require Java 25.
+Java 25 is required to run the complete multi-version build. Gradle selects Java 17 and Java 21 toolchains for the older nested builds, downloading a missing toolchain on the first build when necessary. The `1.20`, `1.20.1`, and `1.20.2-1.20.4` artifacts target Java 17 bytecode, the `1.20.5-1.20.6`, `1.21.1` and `1.21.11` artifacts target Java 21, and the `26.1.x`, `26.2` and `26.3` artifacts require Java 25.
 
 ```powershell
 .\gradlew.bat build
@@ -101,11 +104,14 @@ Output JARs:
 - `versions/1.20.2-1.20.4/forge/build/libs/EnthusiaAutoClicker-1.20.2-1.20.4-Forge.jar`
 - `versions/1.20.5-1.20.6/fabric/build/libs/EnthusiaAutoClicker-1.20.5-1.20.6-Fabric.jar`
 - `versions/1.20.5-1.20.6/forge/build/libs/EnthusiaAutoClicker-1.20.5-1.20.6-Forge.jar`
-- `versions/1.21.x/fabric/build/libs/EnthusiaAutoClicker-1.21.x-Fabric.jar`
+- `versions/1.21.1/fabric/build/libs/EnthusiaAutoClicker-1.21.1-Fabric.jar`
+- `versions/1.21.1/forge/build/libs/EnthusiaAutoClicker-1.21.1-Forge.jar`
+- `versions/1.21.1/neoforge/build/libs/EnthusiaAutoClicker-1.21.1-NeoForge.jar`
+- `versions/1.21.x/fabric/build/libs/EnthusiaAutoClicker-1.21.11-Fabric.jar`
 - `versions/26.x/fabric/build/libs/EnthusiaAutoClicker-26.1.x-Fabric.jar`
 - `versions/26.2/fabric/build/libs/EnthusiaAutoClicker-26.2-Fabric.jar`
-- `versions/1.21.x/forge/build/libs/EnthusiaAutoClicker-1.21.x-Forge.jar`
-- `versions/1.21.x/neoforge/build/libs/EnthusiaAutoClicker-1.21.x-NeoForge.jar`
+- `versions/1.21.x/forge/build/libs/EnthusiaAutoClicker-1.21.11-Forge.jar`
+- `versions/1.21.x/neoforge/build/libs/EnthusiaAutoClicker-1.21.11-NeoForge.jar`
 - `versions/26.x/forge/build/libs/EnthusiaAutoClicker-26.1.x-Forge.jar`
 - `versions/26.x/neoforge/build/libs/EnthusiaAutoClicker-26.1.x-NeoForge.jar`
 - `versions/26.2/forge/build/libs/EnthusiaAutoClicker-26.2-Forge.jar`
@@ -128,10 +134,12 @@ The files are copied to the ignored `release-jars/` directory.
 
 Client settings are stored in `config/enthusia-autoclicker.properties`. Writes use a temporary file and an atomic replacement when the filesystem supports it.
 
-### Minecraft 26.3 (1.3.3) server policies and upgrade notes
+### Server policies and upgrade notes (1.3.5)
 
 Existing releases remain available. Your config and key bindings are retained when updating the same Minecraft instance. The 26.3 settings screen has separate left-click, right-click, extras and general pages. Version 1.3.4 adds the Enthusia brand gradient, clearer wrapped tooltips and removes the persistent server-policy banner; restrictions remain enforced. Pause on focus loss is optional and defaults to off; the new config key is additive.
 
-A server running EnthusiaServerAutoClicker 1.1.0 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 26.3 client pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+A server running EnthusiaServerAutoClicker 1.1.1 can disable automated armor stand attacks using `allow-armor-stand-hitting: false`. The compatible 1.3.5 client pauses automated left attacks while targeting an armor stand. Ordinary manual attacks are not intentionally blocked. A server without the new policy does not impose that restriction. This is not permission to violate a server's rules. Old client builds and unrelated clickers do not enforce this protocol; it is not an anti-cheat mechanism.
+
+The plugin also advertises automatic eating and armor-stand eating permissions, and independent pause-on-focus-loss and pause-in-menus policies (player-choice, required, disabled). Players retain their saved preferences; servers without the plugin do not override them.
 
 Keep the old releases accessible and upload each 26.3 loader separately with the correct dependencies.

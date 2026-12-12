@@ -1,0 +1,12 @@
+plugins {
+    id 'java-base'
+    id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
+}
+def rootProperties = new Properties()
+file('../../gradle.properties').withInputStream { rootProperties.load(it) }
+allprojects {
+    group = 'net.enthusia.autoclicker'
+    version = rootProperties.getProperty('mod_version')
+    rootProperties.each { k, v -> ext.set(k.toString(), v) }
+}
+tasks.named('build') { dependsOn ':fabric:build' }

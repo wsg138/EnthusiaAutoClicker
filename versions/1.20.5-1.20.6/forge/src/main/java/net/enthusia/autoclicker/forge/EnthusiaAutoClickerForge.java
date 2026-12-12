@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
+import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -54,6 +55,16 @@ public final class EnthusiaAutoClickerForge {
         .add(HandshakePayload.TYPE, HandshakePayload.CODEC, (payload, context) -> {})
         .build();
 
+    private static final Channel<CustomPacketPayload> POLICY_NETWORK =
+        ChannelBuilder.named(ClientFeaturePolicy.PolicyPayload.CHANNEL).optional()
+            .payloadChannel().play().clientbound()
+            .add(ClientFeaturePolicy.PolicyPayload.TYPE, ClientFeaturePolicy.PolicyPayload.CODEC,
+                (payload, context) -> {
+                    context.setPacketHandled(true);
+                    context.enqueueWork(() -> ClientFeaturePolicy.apply(payload));
+                })
+            .build();
+
     public EnthusiaAutoClickerForge() {
         Path configPath = FMLPaths.CONFIGDIR.get().resolve("enthusia-autoclicker.properties");
         AutoclickerConfig config = AutoclickerConfig.load(configPath);
@@ -81,6 +92,7 @@ public final class EnthusiaAutoClickerForge {
 
     @SubscribeEvent
     public void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        ClientFeaturePolicy.reset();
         HANDSHAKE_NETWORK.send(new HandshakePayload(
             1,
             ModList.get().getModContainerById(MOD_ID)
@@ -90,6 +102,9 @@ public final class EnthusiaAutoClickerForge {
             SharedConstants.getCurrentVersion().getName()
         ), event.getConnection());
     }
+
+    @SubscribeEvent
+    public void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) { ClientFeaturePolicy.reset(); }
 
     private record HandshakePayload(
         int protocolVersion,

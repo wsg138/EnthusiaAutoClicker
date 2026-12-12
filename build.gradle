@@ -5,7 +5,7 @@ plugins {
     id 'fabric-loom' version '1.14.10' apply false
     id 'net.fabricmc.fabric-loom' version '1.14.10' apply false
     id 'net.minecraftforge.gradle' version '[7.0.3,8)' apply false
-    id 'net.neoforged.gradle.userdev' version '7.1.38' apply false
+    id 'net.neoforged.moddev' version '2.0.150' apply false
 }
 
 allprojects {
@@ -40,6 +40,33 @@ registerLegacyBuild('buildMinecraft1201', 'versions/1.20.x', java17Launcher)
 registerLegacyBuild('buildMinecraft12024', 'versions/1.20.2-1.20.4', java17Launcher)
 registerLegacyBuild('buildMinecraft12056', 'versions/1.20.5-1.20.6', java21Launcher)
 
+// 1.21.1 predates the keybinding API used by the 1.21.11 client.
+tasks.register('buildMinecraft1211', Exec) {
+    workingDir layout.projectDirectory.dir('versions/1.21.1')
+    doFirst {
+        environment 'JAVA_HOME', java21Launcher.get().metadata.installationPath.asFile.absolutePath
+    }
+    if (isWindows) {
+        commandLine 'cmd', '/c', 'gradlew.bat', 'build', '--console=plain'
+    } else {
+        commandLine './gradlew', 'build', '--console=plain'
+    }
+}
+
+tasks.register('buildMinecraft262Fabric', Exec) {
+    workingDir layout.projectDirectory.dir('versions/26.2')
+    doFirst {
+        environment 'JAVA_HOME', javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }.get().metadata.installationPath.asFile.absolutePath
+    }
+    if (isWindows) {
+        commandLine 'cmd', '/c', '..\\..\\gradlew.bat', 'build', '--console=plain'
+    } else {
+        commandLine '../../gradlew', 'build', '--console=plain'
+    }
+}
+
 // Keep the 26.3 loader toolchain independent of all earlier compatibility bands.
 tasks.register('buildMinecraft263', Exec) {
     workingDir layout.projectDirectory.dir('versions/26.3')
@@ -56,14 +83,14 @@ tasks.register('buildMinecraft263', Exec) {
 }
 
 tasks.named('build') {
-    dependsOn 'buildMinecraft1200', 'buildMinecraft1201', 'buildMinecraft12024', 'buildMinecraft12056', ':common:test', ':fabric:build',
-        ':fabric-26.1:build', ':fabric-26.2:build', ':forge:build', ':neoforge:build', ':forge-26.1:build', ':forge-26.2:build',
+    dependsOn 'buildMinecraft1200', 'buildMinecraft1201', 'buildMinecraft12024', 'buildMinecraft12056', 'buildMinecraft1211', ':common:test', ':fabric:build',
+        ':fabric-26.1:build', 'buildMinecraft262Fabric', ':forge:build', ':neoforge:build', ':forge-26.1:build', ':forge-26.2:build',
         ':neoforge-26.1:build', ':neoforge-26.2:build', 'buildMinecraft263'
 }
 
 tasks.register('releaseJars', Sync) {
-    dependsOn 'buildMinecraft1200', 'buildMinecraft1201', 'buildMinecraft12024', 'buildMinecraft12056', ':common:test', ':fabric:build',
-        ':fabric-26.1:build', ':fabric-26.2:build', ':forge:build', ':neoforge:build', ':forge-26.1:build', ':forge-26.2:build',
+    dependsOn 'buildMinecraft1200', 'buildMinecraft1201', 'buildMinecraft12024', 'buildMinecraft12056', 'buildMinecraft1211', ':common:test', ':fabric:build',
+        ':fabric-26.1:build', 'buildMinecraft262Fabric', ':forge:build', ':neoforge:build', ':forge-26.1:build', ':forge-26.2:build',
         ':neoforge-26.1:build', ':neoforge-26.2:build', 'buildMinecraft263'
     into layout.projectDirectory.dir('release-jars')
     from layout.projectDirectory.file(
@@ -90,15 +117,16 @@ tasks.register('releaseJars', Sync) {
     from layout.projectDirectory.file(
         'versions/1.20.5-1.20.6/forge/build/libs/EnthusiaAutoClicker-1.20.5-1.20.6-Forge.jar'
     )
+    from layout.projectDirectory.file('versions/1.21.1/fabric/build/libs/EnthusiaAutoClicker-1.21.1-Fabric.jar')
+    from layout.projectDirectory.file('versions/1.21.1/forge/build/libs/EnthusiaAutoClicker-1.21.1-Forge.jar')
+    from layout.projectDirectory.file('versions/1.21.1/neoforge/build/libs/EnthusiaAutoClicker-1.21.1-NeoForge.jar')
     from project(':fabric').layout.buildDirectory.file(
         "libs/EnthusiaAutoClicker-${minecraft_version_label}-Fabric.jar"
     )
     from project(':fabric-26.1').layout.buildDirectory.file(
         "libs/EnthusiaAutoClicker-${latest_minecraft_version_label}-Fabric.jar"
     )
-    from project(':fabric-26.2').layout.buildDirectory.file(
-        "libs/EnthusiaAutoClicker-${plus_minecraft_version_label}-Fabric.jar"
-    )
+    from layout.projectDirectory.file('versions/26.2/fabric/build/libs/EnthusiaAutoClicker-26.2-Fabric.jar')
     from project(':forge').layout.buildDirectory.file(
         "libs/EnthusiaAutoClicker-${minecraft_version_label}-Forge.jar"
     )

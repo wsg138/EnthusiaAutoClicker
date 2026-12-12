@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import net.enthusia.autoclicker.AutoclickerConfig;
 import net.enthusia.autoclicker.client.AutoclickerRuntime;
+import net.enthusia.autoclicker.client.ClientFeaturePolicy;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -33,6 +34,11 @@ public final class EnthusiaAutoClickerFabric implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        PayloadTypeRegistry.clientboundPlay().register(ClientFeaturePolicy.PolicyPayload.TYPE, ClientFeaturePolicy.PolicyPayload.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(ClientFeaturePolicy.PolicyPayload.TYPE,
+            (payload, context) -> ClientFeaturePolicy.apply(payload));
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> ClientFeaturePolicy.reset());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientFeaturePolicy.reset());
         PayloadTypeRegistry.serverboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
         KeyMapping toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.enthusia_autoclicker.toggle",
