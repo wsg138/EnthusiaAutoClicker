@@ -1,0 +1,52 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = "EnthusiaAutoClicker-${minecraft_version_label}-NeoForge"
+}
+
+neoForge {
+    version = neoforge_version
+    runs { client { client() } }
+    mods { enthusia_autoclicker { sourceSet sourceSets.main } }
+}
+
+sourceSets.main.java.srcDirs(
+    '../common/src/main/java',
+    '../shared-client/src/main/java'
+)
+
+
+processResources {
+    inputs.properties(
+        version: mod_version,
+        minecraft_version_label: minecraft_version_label,
+        minecraft_version_range: minecraft_version_range_loader,
+        neoforge_version: neoforge_version
+    )
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(
+            version: mod_version,
+            minecraft_version_label: minecraft_version_label,
+            minecraft_version_range: minecraft_version_range_loader,
+            neoforge_version: neoforge_version
+        )
+    }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs.add('-Xlint:deprecation')
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion = ''
+}

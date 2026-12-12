@@ -13,21 +13,21 @@ The client mod is client-only and rate-limited. It drives Minecraft's normal att
 |---|---:|---:|---:|---:|---:|
 | 1.20 | Yes | Fabric JAR | Yes | No | 17 |
 | 1.20.1 | Yes | Fabric JAR | Yes | No | 17 |
-| 1.20.2-1.20.4 | Yes | Fabric JAR | Yes | No | 17 |
-| 1.20.5-1.20.6 | Yes | Fabric JAR | Yes | No | 21 |
-| 1.21.1 | Yes | Fabric JAR | Yes | Yes | 21 |
-| 1.21.11 | Yes | Fabric JAR | Yes | Yes | 21 |
-| 26.1.x | Yes | Fabric JAR | Yes | Yes | 25 |
+| 1.20.2–1.20.4 | Yes | Fabric JAR | Yes | No | 17 |
+| 1.20.5 | Yes | Fabric JAR | No | No | 21 |
+| 1.20.6 | Yes | Fabric JAR | Yes | No | 21 |
+| 1.21–1.21.11 | Exact version | Fabric JAR | Exact version, except 1.21.2 | Exact version | 21 |
+| 26.1–26.1.2 | Yes | Fabric JAR | Exact version | Exact version | 25 |
 | 26.2 | Yes | Fabric JAR | Yes | Yes | 25 |
 | 26.3 | Yes | Fabric JAR | Yes | Yes | 25 |
 
-The 1.21.11 artifact is built against 1.21.11 and is not compatible with 1.21.1. Use the dedicated 1.21.1 artifact. Other 1.21 patch versions require separate compatibility validation before publication.
+Use the precise game version and loader listed in the release upload matrix. Minecraft 1.21 patch versions need distinct builds because game APIs changed throughout the series. Forge never released a Minecraft 1.21.2 loader; use Fabric or NeoForge on that version. Certain NeoForge versions have only beta loader releases.
 
-The 26.1.x Fabric metadata also accepts later compatible 26.1.x hotfixes. Minecraft 26.2 is published as a separate compatibility band because Minecraft client APIs changed between 26.1.x and 26.2. Minecraft 26.3 has an independent loader build to keep previous build tooling and compatibility bands intact.
+The same Fabric JAR is used on compatible Quilt installations. Quilt compatibility depends on the loader and Fabric API versions; consult the release verification matrix before tagging a file for Quilt.
 
-Quilt Loader supports Fabric mods, so the Fabric JAR is also the Quilt artifact. A separate Quilt-only build would duplicate the same code without improving compatibility.
+Minecraft 1.20 uses four compatibility bands: 1.20, 1.20.1, 1.20.2–1.20.4, and 1.20.5–1.20.6. Forge supports 1.20.6, not 1.20.5. Earlier 26.1 Forge and NeoForge have separate exact builds.
 
-Minecraft 1.20 is published as four separate compatibility bands because Mojang changed client APIs mid-series: `1.20`, `1.20.1`, `1.20.2-1.20.4`, and `1.20.5-1.20.6`. Releases therefore use one JAR per Minecraft compatibility band and loader, not one universal 1.20 JAR.
+See [the compatibility build instructions](docs/compatibility-builds.md) for the additional exact targets beyond the base Gradle releaseJars task.
 
 ## Client-Mod Usage
 
