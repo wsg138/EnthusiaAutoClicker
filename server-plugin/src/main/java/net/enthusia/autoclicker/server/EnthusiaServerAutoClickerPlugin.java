@@ -110,8 +110,8 @@ public final class EnthusiaServerAutoClickerPlugin extends JavaPlugin {
         targetFilterMode = TargetFilterMode.from(getConfig().getString("target-filter.mode", "DENYLIST"));
         allowedTargetTypes = parseEntityTypes("target-filter.allowed-types");
         deniedTargetTypes = parseEntityTypes("target-filter.denied-types");
-        denyTamedAnimals = getConfig().getBoolean("target-filter.deny-tamed-animals", true);
-        denyPassiveAnimals = getConfig().getBoolean("target-filter.deny-passive-animals", true);
+        denyTamedAnimals = getConfig().getBoolean("target-filter.deny-tamed-animals", false);
+        denyPassiveAnimals = getConfig().getBoolean("target-filter.deny-passive-animals", false);
         allowArmorStandHitting = getConfig().getBoolean("allow-armor-stand-hitting", true);
         allowAutomaticEating = getConfig().getBoolean("client-policy.allow-automatic-eating", true);
         allowArmorStandEating = getConfig().getBoolean("client-policy.allow-armor-stand-eating", true);

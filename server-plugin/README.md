@@ -42,14 +42,12 @@ Other player commands:
 
 ## What it targets
 
-The SMP configuration is intentionally aimed at hostile-mob farming rather than unattended PvP or passive-mob killing.
+The distributed defaults allow valid non-player living entities, including passive and tamed animals. Server owners may restrict individual entity types or categories. Existing server configurations are preserved.
 
 The server autoclicker:
 
 - **never deliberately targets players**;
-- allows armor stands, but excludes villagers and wandering traders;
-- excludes tamed animals;
-- excludes passive animals, water mobs, ambient mobs, and golems by default;
+- allows armor stands, villagers, wandering traders, passive and tamed animals, water mobs, ambient mobs, and golems by default;
 - can attack other valid living mobs under the player's crosshair;
 - uses a **3-block attack range**;
 - uses a small **0.35-block ray size** so targeting is slightly forgiving without becoming an area attack.
@@ -127,9 +125,9 @@ Permissions:
 - `enthusia.autoclicker.check` â€” client-mod detection check; operator by default
 - `enthusia.autoclicker.admin` â€” configuration reload; operator by default
 
-## Current SMP configuration summary
+## Default plugin configuration summary
 
-| Setting | Enthusia SMP |
+| Setting | Default |
 | --- | --- |
 | Maximum movement from activation point | 0.75 blocks |
 | Attack range | 3.0 blocks |
@@ -141,8 +139,8 @@ Permissions:
 | Allow ray through passable blocks | Yes |
 | Stop when inventory/menu opens | Yes |
 | Target players | No |
-| Target passive animals | No |
-| Target tamed animals | No |
+| Target passive animals | Yes |
+| Target tamed animals | Yes |
 | Swing with no target | Yes |
 | Stop merely because no target exists | No |
 | Stop on teleport/world change | Yes |
@@ -166,3 +164,7 @@ The 26.3 artifact is written to `target-26.3/EnthusiaServerAutoClicker-26.3.jar`
 ### Armor stand automation policy (1.1.0)
 
 Set `allow-armor-stand-hitting: false` in config.yml and run /autoclick reload. Default is true, including for existing configs without the key. It disables plugin-controlled armor stand attacks and advertises the restriction to compatible 26.3 clients. The policy overrides the armor stand allowlist. Manual attacks are not globally cancelled. Old or third-party clients do not necessarily respect the policy; this is not an anti-cheat system.
+
+### Updating from older releases
+
+Version 1.1.2 changes the fresh-install defaults to allow passive and tamed animals. Existing config.yml files are not overwritten. To opt into the new defaults, set target-filter.deny-passive-animals and target-filter.deny-tamed-animals to false, remove any unwanted denied-types, and run /autoclick reload. Players remain excluded regardless of the configured allowlist.

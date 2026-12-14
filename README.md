@@ -82,7 +82,7 @@ Basic usage:
 /autoclick status          # show current mode
 ```
 
-On the current SMP configuration, it is a stationary hostile-mob farming aid: players may move only a small distance from their activation point, PvP combat stops the session, menus and teleports stop it, players/passive animals/pets are excluded as targets, and terrain collision prevents attacking mobs through walls. Actual attacks use Paper's normal player attack path, so enchantments, durability, sweeping, and cooldown-scaled damage behave normally.
+With the distributed defaults, it is a stationary mob-farming aid: players may move only a small distance from their activation point, PvP combat stops the session, menus and teleports stop it, players are excluded as targets, passive and tamed animals are allowed, and terrain collision prevents attacking mobs through walls. Existing server configurations are preserved. Actual attacks use Paper's normal player attack path, so enchantments, durability, sweeping, and cooldown-scaled damage behave normally.
 
 See **[`server-plugin/README.md`](server-plugin/README.md)** for the exact current Enthusia settings, targeting rules, stop conditions, Java/Bedrock behavior, fixed-interval examples, and staff-only client-mod detection command.
 
